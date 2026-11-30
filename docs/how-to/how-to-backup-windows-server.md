@@ -1,6 +1,6 @@
 # How-to: Säkerhetskopiera SRV-01-DC till SRV-02-LNX och återställa
 
-Planera, genomföra och verifiera säkerhetskopiering och återställning av Skämt & Sido Transports kritiska konfigurationsfiler och data på Windows Server. Backupen tas med Windows Server Backup (WSB) och sparas på Ubuntu-filservern via Samba.
+Planera, genomföra och verifiera säkerhetskopiering och återställning av Skämt & Sido Transports kritiska konfigurationsfiler och data på Windows Server. Backupen tas med Windows Server Backup (WSB) och sparas på Ubuntu-filservern via Samba. Varför backupen är byggd så förklaras i [Backupstrategi](../explanation/backupstrategi.md).
 
 **Förutsättningar:**
 
