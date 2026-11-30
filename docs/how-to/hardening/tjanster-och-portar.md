@@ -30,8 +30,8 @@ Print Spooler (skrivarhanteraren) har historiskt haft flera allvarliga sårbarhe
    ```
    *Resultat:* Ska visa `Status: Stopped` och `StartType: Disabled`.
 
-### Inaktivera SMBv1 (CIS 18.4.4.1)
-SMBv1 är ett föråldrat protokoll utan modernt krypteringsstöd och ska inaktiveras enligt CIS Benchmark 18.4.4.1. Domänen kör uteslutande SMBv2 och SMBv3.
+### Inaktivera SMBv1 (CIS 18.4.3)
+SMBv1 är ett föråldrat protokoll utan modernt krypteringsstöd och ska inaktiveras enligt CIS Benchmark 18.4.3 ("Ensure 'Configure SMB v1 server' is set to 'Disabled'"). Domänen kör uteslutande SMBv2 och SMBv3.
 
 1. **Kontrollera status:**
    ```powershell
@@ -44,8 +44,8 @@ SMBv1 är ett föråldrat protokoll utan modernt krypteringsstöd och ska inakti
    ```
    *Resultat:* `EnableSMB1Protocol` är satt till `False`.
 
-### Kvarvarande nödvändiga tjänster på SRV-01-DC
-Efter att Print Spooler har inaktiverats körs endast de tjänster som krävs för serverns roller:
+### Viktiga nödvändiga tjänster på SRV-01-DC
+Efter att Print Spooler har inaktiverats körs de viktigaste tjänsterna för serverns roller (totalt körs även ett antal interna Windows-kärntjänster):
 
 ```powershell
 Get-Service | Where-Object Status -eq 'Running'
@@ -60,13 +60,16 @@ Get-Service | Where-Object Status -eq 'Running'
 | `Netlogon` | Netlogon | Upprätthåller den säkra kanalen mellan klienter och domänkontrollanten |
 | `W32Time` | Windows Time | Tidsynkronisering i nätverket (krav för giltiga Kerberos-biljetter) |
 | `LanmanServer` | Server | SMB-fildelning för SYSVOL/NETLOGON (grupprinciper) och avdelningsmappar |
+| `DFSR` | DFS Replication | Replikerar SYSVOL med grupprinciper (GPO) och krävs vid AD-återställning |
 | `MpsSvc` | Windows Defender Firewall | Brandväggen som blockerar obehörig inkommande trafik och loggar anslutningar |
+
+För en fullständig genomgång av vilka nätverksportar som är öppna och tillåtna på domänkontrollanten, se [Windows-brandväggen](windows-brandvagg.md).
 
 ---
 
 ## 2. Ubuntu Server 26.04.1 (SRV-02-LNX)
 
-SRV-02-LNX har rollen som webbserver (nginx) och backupserver (Samba). Alla andra bakgrundstjänster och lyssnande nätverksportar ska inaktiveras.
+SRV-02-LNX har rollen som webbserver (nginx) och backupserver (Samba). Alla andra bakgrundstjänster och lyssnande nätverksportar ska inaktiveras eller avinstalleras.
 
 ### Identifiera lyssnande portar (Nulägesanalys)
 Kontrollera aktiva lyssnande TCP- och UDP-portar:
@@ -74,25 +77,23 @@ Kontrollera aktiva lyssnande TCP- och UDP-portar:
 sudo ss -tulpn
 ```
 
-Före härdningen lyssnade två onödiga tjänster på nätverket:
+Om CUPS och Avahi finns installerade lyssnar två onödiga tjänster på nätverket:
 - **`cupsd` (Port 631):** Linux skrivarsystem (CUPS). Onödigt på en server utan skrivare.
 - **`avahi-daemon` (Port 5353):** mDNS/Bonjour för automatisk enhetsidentifiering i hemnätverk. I en Active Directory-miljö med egen DNS orsakar detta onödig broadcast-trafik och säkerhetsrisker.
 
-### Stäng av och avaktivera tjänster och sockets
-För att förhindra att systemd återstartar tjänsterna via sina sockets vid anslutningsförsök stängs både tjänsterna och deras triggers av:
+### Avinstallera och stoppa tjänster enligt CIS Benchmark
+Enligt CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0 (avsnitt **2.1.2** för Avahi och **2.1.11** för skrivarserver) ska onödiga paket avinstalleras (`purge`), inte bara inaktiveras:
 
-1. **Inaktivera och stoppa CUPS (skrivartjänsten):**
+1. **Kontrollera om paketen finns installerade:**
    ```bash
-   sudo systemctl disable --now cups cups-browsed
-   sudo systemctl stop cups.socket cups.path
-   sudo systemctl disable cups.socket cups.path
+   dpkg -l cups cups-browsed avahi-daemon
    ```
+   *Om inget av paketen finns listat är servern redan fri från dessa tjänster.*
 
-2. **Inaktivera och stoppa Avahi (mDNS / Bonjour):**
+2. **Stoppa eventuella aktiva tjänster och sockets samt rensa bort paketen:**
    ```bash
-   sudo systemctl disable --now avahi-daemon
-   sudo systemctl stop avahi-daemon.socket
-   sudo systemctl disable avahi-daemon.socket
+   sudo systemctl stop cups.socket cups.service avahi-daemon.socket avahi-daemon.service 2>/dev/null || true
+   sudo apt purge -y cups cups-browsed avahi-daemon
    ```
 
 ### Verifiering
@@ -106,6 +107,7 @@ Endast de godkända och nödvändiga tjänsterna lyssnar nu på servern:
 - **Port 22/tcp (`sshd`):** Fjärradministration via SSH.
 - **Port 80/tcp (`nginx`):** Företagets startsida (Team Banananans).
 - **Port 445/tcp (`smbd`):** Samba för mottagande av Windows-backuper. (`smbd` lyssnar även lokalt på NetBIOS port 139 om inte `smb ports = 445` satts i `smb.conf`, men inkommande trafik på port 139 blockeras helt av brandväggen enligt [ufw.md](ufw.md)).
-- **127.0.0.1 (`systemd-resolve` / `chronyd`):** Lokal DNS-uppslagning och tidssynkronisering internt på servern.
+- **`127.0.0.53` / `127.0.0.54` port 53 (`systemd-resolved`):** Lokal DNS-resolver internt på servern.
+- **`127.0.0.1` port 323 (`chronyd`):** Lokal tidssynkronisering internt på servern.
 
 Port 631 (`cupsd`) och port 5353 (`avahi-daemon`) är helt borta från listan.
