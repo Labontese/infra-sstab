@@ -30,8 +30,8 @@ Print Spooler (skrivarhanteraren) har historiskt haft flera allvarliga sårbarhe
    ```
    *Resultat:* Ska visa `Status: Stopped` och `StartType: Disabled`.
 
-### Inaktivera SMBv1 (CIS 2.3.11.4)
-SMBv1 är ett föråldrat protokoll utan modernt krypteringsstöd. Domänen kör uteslutande SMBv2 och SMBv3.
+### Inaktivera SMBv1 (CIS 18.4.4.1)
+SMBv1 är ett föråldrat protokoll utan modernt krypteringsstöd och ska inaktiveras enligt CIS Benchmark 18.4.4.1. Domänen kör uteslutande SMBv2 och SMBv3.
 
 1. **Kontrollera status:**
    ```powershell
@@ -44,9 +44,27 @@ SMBv1 är ett föråldrat protokoll utan modernt krypteringsstöd. Domänen kör
    ```
    *Resultat:* `EnableSMB1Protocol` är satt till `False`.
 
+### Kvarvarande nödvändiga tjänster på SRV-01-DC
+Efter att Print Spooler har inaktiverats körs endast de tjänster som krävs för serverns roller:
+
+```powershell
+Get-Service | Where-Object Status -eq 'Running'
+```
+
+| Tjänst (Service) | Display Name | Varför den behövs (Motivering) |
+|---|---|---|
+| `NTDS` | Active Directory Domain Services | Katalogtjänsten: hanterar objekt, användare och autentisering i domänen |
+| `DNS` | DNS Server | Namnuppslagning för zonen `sost.local` och Active Directory SRV-pekare |
+| `DHCPServer` | DHCP Server | Delar ut IP-adresser dynamiskt till klienter i produktionsnätet (192.168.50.100–254) |
+| `Kdc` | Kerberos Key Distribution Center | Utfärdar Kerberos-biljetter för säker inloggning |
+| `Netlogon` | Netlogon | Upprätthåller den säkra kanalen mellan klienter och domänkontrollanten |
+| `W32Time` | Windows Time | Tidsynkronisering i nätverket (krav för giltiga Kerberos-biljetter) |
+| `LanmanServer` | Server | SMB-fildelning för SYSVOL/NETLOGON (grupprinciper) och avdelningsmappar |
+| `MpsSvc` | Windows Defender Firewall | Brandväggen som blockerar obehörig inkommande trafik och loggar anslutningar |
+
 ---
 
-## 2. Ubuntu Server 24.04 (SRV-02-LNX)
+## 2. Ubuntu Server 26.04.1 (SRV-02-LNX)
 
 SRV-02-LNX har rollen som webbserver (nginx) och backupserver (Samba). Alla andra bakgrundstjänster och lyssnande nätverksportar ska inaktiveras.
 
@@ -87,7 +105,7 @@ sudo ss -tulpn
 Endast de godkända och nödvändiga tjänsterna lyssnar nu på servern:
 - **Port 22/tcp (`sshd`):** Fjärradministration via SSH.
 - **Port 80/tcp (`nginx`):** Företagets startsida (Team Banananans).
-- **Port 445/tcp (`smbd`):** Samba för mottagande av Windows-backuper.
+- **Port 445/tcp (`smbd`):** Samba för mottagande av Windows-backuper. (`smbd` lyssnar även lokalt på NetBIOS port 139 om inte `smb ports = 445` satts i `smb.conf`, men inkommande trafik på port 139 blockeras helt av brandväggen enligt [ufw.md](ufw.md)).
 - **127.0.0.1 (`systemd-resolve` / `chronyd`):** Lokal DNS-uppslagning och tidssynkronisering internt på servern.
 
 Port 631 (`cupsd`) och port 5353 (`avahi-daemon`) är helt borta från listan.
