@@ -6,8 +6,12 @@ Använd `testa-delningar.sh` för att kontrollera behörigheterna till Windows-d
 
 ## Hämta skriptet
 
-Hämta branchen som användes i labbtestet. [Visa den testade versionen av skriptet](https://github.com/Labontese/infra-sstab/blob/055edb5e120676e492441ce7377e7cd17773c476/scripts/linux/testa-delningar.sh)
+Klona repot. Skriptet ligger i [scripts/linux/testa-delningar.sh](../../scripts/linux/testa-delningar.sh).
 
+```bash
+git clone https://github.com/Labontese/infra-sstab.git
+cd infra-sstab
+```
 ```bash
 git clone --single-branch --branch feature/skript-behorigheter \
     https://github.com/Labontese/infra-sstab.git infra-sstab-pr70
