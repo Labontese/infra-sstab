@@ -41,6 +41,7 @@ Labbmiljön för Skämt & Sido Transport AB är fiktiv. Dess interna IP-adresser
 | 2026-11-25 | Liam | Skapat mall för DHCP Återställning som sedan skrevs i manuellt| Claude Sonnet 5| #39 | Nej |
 | 2026-11-25 | Liam | Skapat mall för backup rutinen som sedan skrevs i manuellt| Claude Sonnet 5| #53 | Nej |
 | 2026-11-26 | Jan | Testa fildelning från Linux och förbättra dokumentationen för steg 7 i `Fildelning.md` | OpenAI Codex | [PR #76](https://github.com/Labontese/infra-sstab/pull/76) | Nej |
+| 2026-11-30 | Jan | Stöd när jag byggde om SRV-01-DC, förklaringar av kommandon, förslag på verifieringskommandon och hjälp att formulera guiden tydligare | Claude (claude.ai, Claude Opus 5.5) | `docs/how-to/bygg-om-ad-med-skript.md` | Ja, se [posten nedan](#2026-11-30--jan--ominstallation-och-test-av-skripten) |
  main
 ## Mall
 
@@ -93,3 +94,17 @@ Kopiera blocket, lägg det under "Poster" och fyll i.
    - **Verifiering:** Syntaxen kontrollerades mot Microsoft Learn (`-include` med mappar, `-vssCopy`, att `enable backup` påverkar det dagliga schemat och att en ny backup till samma fjärrmapp skriver över den förra). AI:n kan inte köra kommandon i vår miljö, och guiden är ännu inte körd på servern: `cmdkey` i ett schemalagt jobb, körning med utloggat konto och återställningskommandot är otestade (Uppdate: testat i efterhand)
 
    - **Avvikelser:** Inga testavvikelser hittills, eftersom inget är testat på servern. Två AI-förslag valdes bort: ett PowerShell-skript som skapar alla sex jobb (jobben skapas i stället manuellt i Task Scheduler med färdiga argument) och en mätning av mapparnas storlek mot backupdiskens storlek (ersatt av en valfri kontroll av ledigt utrymme med `df -h`). Om `cmdkey` visar sig inte fungera i det schemalagda jobbet läggs det till här, tillsammans med vad som användes i stället 
+### 2026-11-30 – Jan – Dokumentation och verifiering av skripten
+
+1. **Användningsfall / Syfte:** Skriva om min dokumentation av skripten i `scripts/windows/` på ett tydligare sätt, förstå kommandona jag använde och få kommandon för att verifiera resultatet
+2. **Verktyg & Modell:** Claude (claude.ai, Claude Opus 5.5)
+3. **Prompt / Metod:** Jag körde skripten själv på SRV-01-DC och skickade skärmbilder och utdata. Claude förklarade kommandona, gav förslag på verifieringskommandon och hjälpte mig skriva om guiden på ett bättre sätt.
+4. **Data som matats in:** Skärmbilder och utdata från labbmiljön, repots dokumentation och skript
+   - [x] Inga hemligheter (lösenord, API-nycklar, privata SSH-nycklar, åtkomsttokens)
+   - [x] Inga personuppgifter eller riktiga kunddata
+   - [x] Interna uppgifter (IP-adresser, kontonamn, arkitektur) är bedömda som okej att dela, labbmiljön är fiktiv
+5. **Resultat & Värde:** Guiden är tydligare och alla resultat är verifierade med kommandon och skärmbilder
+6. **Begränsningar & Lärdomar:**
+   - **Verifiering:** Alla kommandon kördes i miljön och resultaten jämfördes med förväntat utfall innan de skrevs in i guiden.
+   - **Avvikelser:** Två förslag från Claude fungerade inte vid test och rättades. `Get-DnsClientServerAddress` innehöll ett osynligt tecken och gav `CommandNotFoundException`. `New-ADUser` saknade `-Path`, så testkontona hamnade i `CN=Users`. `Remove-Computer` gav *Access is denied*.
+
