@@ -40,8 +40,10 @@ Labbmiljön för Skämt & Sido Transport AB är fiktiv. Dess interna IP-adresser
 | 2026-11-23 | Jonas | Granska och uppdatera arkiveringsskript för Samba-backup (`arkivera-backup.sh`) | Google Antigravity (Claude Sonnet) | #46 | Nej |
 | 2026-11-25 | Liam | Skapat mall för DHCP Återställning som sedan skrevs i manuellt| Claude Sonnet 5| #39 | Nej |
 | 2026-11-25 | Liam | Skapat mall för backup rutinen som sedan skrevs i manuellt| Claude Sonnet 5| #53 | Nej |
+| 2026-11-25 | Jonas | Strukturera felsökningslogg och formulera DNS-incident enligt systematisk metodik (VG-krav) | Google Antigravity (Gemini) | [PR #64](https://github.com/Labontese/infra-sstab/pull/64) | Nej |
+| 2026-11-25 | Jonas | Synkronisera dokumentation över repot för Linux-serverns roll (nginx + Samba) och UFW port 80 | Google Antigravity (Gemini) | [PR #69](https://github.com/Labontese/infra-sstab/pull/69) | Nej |
 | 2026-11-26 | Jan | Testa fildelning från Linux och förbättra dokumentationen för steg 7 i `Fildelning.md` | OpenAI Codex | [PR #76](https://github.com/Labontese/infra-sstab/pull/76) | Nej |
- main
+| 2026-11-30 | Jonas | Guide för att stänga av onödiga tjänster och portar på Windows och Linux enligt CIS | Google Antigravity (Gemini) | [PR #80](https://github.com/Labontese/infra-sstab/pull/80) | Nej |
 ## Mall
 
 Kopiera blocket, lägg det under "Poster" och fyll i.
