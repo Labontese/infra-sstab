@@ -55,6 +55,7 @@ Labbmiljön för Skämt & Sido Transport AB är fiktiv. Dess interna IP-adresser
 | 2026-11-26 | Daniel | Ta skärmbilder på SRV-01-DC till OU.md, losenordspolicy.md, least-privilege.md och brandväggsguiden | Claude Code (Claude Opus 5.5) | #75, #45 | Ja: PSO:ernas beskrivning i testmiljön skilde sig från guiden och rättades före bilden. Ett konflikttest mot #70 gav falsklarm, eftersom det använde fel bas |
 | 2026-11-26 | Jan | Testa fildelning från Linux och förbättra dokumentationen för steg 7 i `Fildelning.md` | OpenAI Codex | [PR #76](https://github.com/Labontese/infra-sstab/pull/76) | Nej |
 | 2026-11-27 | Daniel | Incidentplan i `incident-playbook.md` utifrån självstudiematerialet om backup och driftkontinuitet | Claude Code (Claude Opus 5.5) | #78 | Ja: `ls` av arkivmappen saknade `sudo`, och länken till felsökningsloggen pekade på en fil som inte fanns på main. Liam hittade i granskningen att äldre raderade filer bara finns i arkivet och att rotationen måste stoppas vid ransomware. Rättat. Återställningskommandona är inte provade |
+| 2026-11-30 | Liam | Autoinstall för SRV-02-LNX och how-to för installationen i VirtualBox | Claude Code (Claude Opus 5.5) | #84 | Ja: utkastet hade 1.1.1.1 som DNS under installationen och startade om med installationsmediet kvar. Rättat. Installationen är inte provad |
 
 ## Mall
 
