@@ -148,7 +148,40 @@ Logga in som domänadministratör och öppna PowerShell som administratör.
 
    `-vssFull` gör en fullständig VSS-backup, vilket är rätt när WSB är det enda backupprogrammet på servern.
 
-## 4. Verifiering
+## 4. Schemalägg arkivering på SRV-02-LNX
+
+Eftersom Windows Server Backup (WSB) skriver över föregående säkerhetskopia vid backup till en nätverksdelning, körs ett arkiveringsskript på SRV-02-LNX som komprimerar och sparar roterande versioner. Skriptet finns i [scripts/linux/arkivera-backup.sh](../../scripts/linux/arkivera-backup.sh).
+
+Skriptet packar hela `/srv/samba/backups` (både den ordinarie fulla serverbackupen `WindowsImageBackup/SRV-01-DC` och eventuella undermappar för separata avdelningsbackuper från [separata-backupscheman.md](../tutorials/separata-backupscheman.md)) till daterade arkiv i `/srv/samba/arkiv/backup_YYYY-MM-DD.tar.gz`.
+
+### 1. Placera och behörighetssätt skriptet på Linux
+Körs på SRV-02-LNX som `root`:
+
+```bash
+sudo cp scripts/linux/arkivera-backup.sh /usr/local/bin/arkivera-backup.sh
+sudo chmod 700 /usr/local/bin/arkivera-backup.sh
+```
+
+### 2. Lägg till i rootens crontab
+Nattens WSB-backup startar kl. 03:00 på Windows Server och är normalt klar runt 04:40. Arkivskriptet schemaläggs till kl. 07:00 (med god marginal till 30-minutersspärren för öppna filer).
+
+Öppna crontab för root:
+```bash
+sudo crontab -e
+```
+
+Lägg till följande rad längst ner:
+```cron
+# Arkivera nattens Windows-backup kl. 07:00 varje morgon
+0 7 * * * /usr/local/bin/arkivera-backup.sh >> /var/log/arkivera-backup.log 2>&1
+```
+
+Loggen sparas i `/var/log/arkivera-backup.log`. Kontrollera status och senaste körning med:
+```bash
+cat /var/log/arkivera-backup.log
+```
+
+## 5. Verifiering
 
 Verifierat 2026-11-11.
 
@@ -200,7 +233,25 @@ C:\Fildelning\HR BUILTIN\Administrators:(F)
 
 Versionen i `wbadmin get versions` anges i UTC: `09:41` är 10:41 svensk tid.
 
-## 5. Återställa DHCP
+### Återställning av äldre version ur arkivet på Linux
+
+Om en fil eller mapp som ska återställas togs bort för flera dagar sedan och inte längre finns i den senaste nattliga backupen på delningen, hämtas den från Linux-arkivet:
+
+1. **Lista tillgängliga historiska arkiv på SRV-02-LNX:**
+   ```bash
+   ls -lh /srv/samba/arkiv/
+   ```
+
+2. **Packa upp önskat datums arkiv till delningen:**
+   ```bash
+   sudo tar -xzf /srv/samba/arkiv/backup_2026-11-20.tar.gz -C /srv/samba/backups/
+   sudo chown -R backupuser:backupuser /srv/samba/backups
+   ```
+
+3. **Utför återställningen från Windows Server (SRV-01-DC):**
+   Nu syns den historiska backupen i Windows Server Backup. Kör `wbadmin get versions` för att hitta versions-ID och återställ filen eller mappen enligt anvisningarna i steg 5.
+
+## 6. Återställa DHCP
 
 DHCP-databasen finns inte i System State. Den ligger i mappen
 `C:\Windows\System32\dhcp\backup`, som tas med i backupen. Återställningen
