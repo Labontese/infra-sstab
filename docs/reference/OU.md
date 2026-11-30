@@ -1,5 +1,7 @@
 # Active Directory – Användare och säkerhetsgrupper
 
+Stegen finns också som skript: [`ad-struktur.ps1`](../../scripts/windows/ad-struktur.ps1).
+
 ## Steg 1 – Öppna Active Directory
 
 Active Directory Users and Computers (ADUC) används för att administrera användarkonton, grupper och organisationsenheter (OU).
@@ -235,7 +237,7 @@ Enligt vår [ACL-plan](acl/acc-plan.md).
 4. Öppna fliken **Member Of**.
 5. Kontrollera att användaren tillhör rätt global grupp och `gg-anstallda`.
 
-   ![Member of](../reference/bilder/active-directory/image.png)
+   ![Member Of för test-lager: Domain Users, gg-anstallda och gg-lager](../reference/bilder/active-directory/test-lager-member-of.png)
 
 6. Gå till `SkamtSidoTransport → Grupper → DomanLokala`.
 7. Öppna exempelvis `dl-lager-rw`.

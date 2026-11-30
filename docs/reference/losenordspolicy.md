@@ -2,6 +2,8 @@
 
 Lösenordspolicyn bygger på *CIS Microsoft Windows Server 2025 Benchmark v2.1.0*, kapitel 1 "Account Policies" (sida 35). Policyn täcker lösenordskomplexitet, lösenordslängd, kontoutlåsning och intervall på lösenordsbyte.
 
+PSO:erna och Default Domain Policy finns också som skript: [`losenordspolicy.ps1`](../../scripts/windows/losenordspolicy.ps1).
+
 ## Steg 1 – Öppna Active Directory Administrative Center
 
 Lösenordspolicyn för en avdelning skapas som ett lösenordsinställningsobjekt (Password Settings Object, PSO) i Active Directory Administrative Center (ADAC).
@@ -64,7 +66,7 @@ Varje avdelning får en egen PSO med eget namn, exempelvis `pso-ekonomi`, och ko
 
 En PSO kan bara kopplas till användare och globala säkerhetsgrupper, inte till OU:er.
 
-![pso-lager](../reference/bilder/active-directory/pso-anstalld-lager.png)
+![pso-lager i ADAC, kopplad till gg-lager](../reference/bilder/active-directory/pso-lager.png)
 
 ## Precedence per avdelning
 
@@ -108,6 +110,8 @@ Kontrollera i PowerShell att PSO:n finns och att den gäller för en användare 
    ```
 
 Kommandot i punkt 3 ska returnera `pso-lager` för en användare i gruppen `gg-lager`. Om det inte returnerar något gäller domänens standardpolicy (Default Domain Policy).
+
+![pso-lager gäller för test-lager, och alla fem PSO:er med sina grupper](../reference/bilder/active-directory/pso-resultat.png)
 
 ## Steg 5 – Byta avdelning för en användare
 

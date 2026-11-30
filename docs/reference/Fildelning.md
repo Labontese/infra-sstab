@@ -3,6 +3,8 @@
 
 Konfigurationen bygger på principen Least Privilege, där användarna bara ska ha tillgång till de resurser som behövs för deras arbete.
 
+Steg 1–3 finns också som skript: [`fildelning.ps1`](../../scripts/windows/fildelning.ps1). Behörigheterna kan provas från en Linux-dator i produktionsnätet med [`testa-delningar.sh`](../../scripts/linux/testa-delningar.sh).
+
 ## Steg 1 – Skapa mappar för fildelning
 
 En huvudmapp skapas på Windows Server för att samla avdelningarnas dokument.
@@ -106,7 +108,7 @@ Windows-klienten ansluts till Active Directory-domänen för att kunna använda 
 4. Öppna fliken **Computer Name**.
 5. Klicka på **Change**.
 6. Välj **Domain**.
-7. Ange `chaslab.local`.
+7. Ange `sost.local`.
 8. Klicka på **OK**.
 9. Ange administratörsuppgifter för domänen.
 10. Starta om datorn.
@@ -122,17 +124,17 @@ Inloggning på Windows-klienten testades med ett användarkonto från Active Dir
 1. Starta Windows-klienten.
 2. Öppna inloggningsskärmen.
 3. Välj **Other user** vid behov.
-4. Ange ett användarkonto från domänen, exempelvis `CHASLAB\Jan-test`.
+4. Ange ett användarkonto från domänen, exempelvis `SOST\test-hr`.
 5. Ange kontots lösenord.
 6. Tryck på **Enter**.
 
 ### Resultat
 
-Det visar att Windows-klienten kunde autentisera användaren mot domänen `chaslab.local`.
+Det visar att Windows-klienten kunde autentisera användaren mot domänen `sost.local`.
 
-För att kontrollera vilket konto som är inloggat använde vi kommandot `whoami` i Powershell.
+För att kontrollera vilket konto som är inloggat använde vi kommandot `whoami` i Powershell. `whoami /groups` visar att användaren är med i sin avdelningsgrupp, `gg-anstallda` och de domänlokala grupperna för HR och Gemensamt.
 
-![test](../reference/bilder/active-directory/whoami.png)
+![whoami som SOST\test-hr på en klient i domänen sost.local](../reference/bilder/active-directory/fildelning-whoami.png)
 
 
 ## Steg 6 – Kontrollera åtkomst till delade mappar
@@ -157,12 +159,13 @@ Delade mappar kan öppnas från Windows-klienten genom att ange serverns nätver
 ### Förväntat resultat
 
 En användare i HR-gruppen ska kunna skapa, läsa och ändra dokument i HR-mappen.
-![test](../reference/bilder/active-directory/klient-test.png)
+![En ny fil i HR-mappen, skapad av test-hr](../reference/bilder/active-directory/fildelning-hr.png)
 
 HR-användaren ska kunna öppna sin egen HR-mapp och läsa
 Gemensamma dokument, men nekas åtkomst till övriga
 avdelningars mappar.
-![test-lager](../reference/bilder/active-directory/test-lager.png)
+![test-hr nekas åtkomst till Ekonomi](../reference/bilder/active-directory/fildelning-ekonomi.png)
+
 ### Kontrollera Gemensamma dokument
 
 1. Tryck **Win + R**.
@@ -178,8 +181,60 @@ avdelningars mappar.
 
 
 En vanlig anställd ska kunna läsa dokumenten men inte skapa, ändra eller ta bort filer i mappen.
-![gemensamma-nekas-ändra](../reference/bilder/active-directory/Gemensamma-test.png)
+![Gemensamma dokument går att öppna](../reference/bilder/active-directory/fildelning-gemensamma.png)
+![Att skapa en fil i Gemensamma dokument nekas](../reference/bilder/active-directory/fildelning-gemensamma-skriv.png)
 
+## Steg 7 – Kontrollera åtkomst till delade mappar från Linux
+
+Delade mappar kan även öppnas från Linux. Vid testet användes `SRV-02-LNX` som SMB-klient mot Windowsservern `SRV-01-DC`. Anslutningen gjordes med domänkontot `SOST\Jan-test`. Se [IP-planen](ip-plan.md) för serverns adress.
+
+### Genomförande
+
+1. Öppna PowerShell på `SRV-01-DC`.
+2. Kontrollera att `Jan-test` ingår i HR-gruppen `gg-hr`.
+
+```powershell
+Get-ADGroupMember -Identity 'gg-hr' -Recursive |
+    Where-Object { $_.SamAccountName -eq 'jan-test' } |
+    Select-Object Name, SamAccountName
+```
+
+3. Öppna terminalen på `SRV-02-LNX`. Installera `smbclient` och `cifs-utils` vid behov.
+4. Montera HR-delningen. Ange lösenordet för `Jan-test` när du blir ombedd.
+
+```bash
+sudo mkdir -p /mnt/hr-test
+sudo mount -t cifs //192.168.50.10/HR /mnt/hr-test \
+    -o "username=jan-test,domain=SOST,vers=3.1.1,uid=$(id -u),gid=$(id -g)"
+```
+
+5. Kontrollera att HR-delningen är monterad med rätt konto och skapa en provfil.
+
+```bash
+findmnt --mountpoint /mnt/hr-test --source //192.168.50.10/HR \
+    --options username=jan-test &&
+    mktemp /mnt/hr-test/linux-test-XXXXXX
+```
+
+### Förväntat resultat
+
+En användare i HR-gruppen ska kunna skapa filer i HR-mappen. PowerShell visade att `Jan-test` ingår i `gg-hr` och testet skapade provfilen `linux-test-Zv2Dtq` i HR-delningen.
+
+![Jan-test ingår i HR-gruppen gg-hr](../reference/bilder/active-directory/fildelning-konto-hr.png)
+
+### Kontrollera Ekonomi
+
+1. Kör följande kommando med samma användarkonto.
+
+```bash
+smbclient //192.168.50.10/Ekonomi -W SOST -U jan-test -c 'ls'
+```
+
+2. Kontrollera att åtkomst nekas. I testet visades `NT_STATUS_ACCESS_DENIED` när `Jan-test` försökte lista innehållet i Ekonomi.
+
+![HR monterades och en provfil skapades. Åtkomst till Ekonomi nekades.](../reference/bilder/active-directory/fildelning-linux-test.png)
+
+Ta bort provfilen och kör `sudo umount /mnt/hr-test` när testet är klart.
 
 ## Resultat
 
@@ -191,6 +246,6 @@ Följande har konfigurerats:
 - NTFS-behörigheter med domänlokala säkerhetsgrupper.
 - SMB-delningar med avdelningsspecifika behörigheter.
 - Läsbehörighet för alla anställda på Gemensamma dokument.
-- En Windows-klient ansluten till domänen `chaslab.local`.
+- En Windows-klient ansluten till domänen `sost.local`.
 - Lyckad inloggning med ett Active Directory-användarkonto.
-
+- Verifierad skrivrätt i HR och nekad åtkomst till Ekonomi från Linux.
