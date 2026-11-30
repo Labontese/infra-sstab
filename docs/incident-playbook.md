@@ -60,15 +60,23 @@ Låses flera konton samtidigt kan någon försöka gissa lösenord. Hantera det 
 Tecken: filer som inte går att öppna eller har fått nya filändelser, ett meddelande om lösensumma, många låsta konton eller inloggningar som ingen känner igen.
 
 1. **Isolera.** Koppla bort den drabbade datorn från nätverket direkt: dra ur nätverkskabeln eller stäng av wifi. Stäng inte av datorn, så att det går att se vad som har hänt.
-2. **Informera** ledningen.
-3. **Skydda backupen.** WSB skriver över backupen på SRV-02-LNX varje natt kl. 03:00, så nästa backup kan innehålla krypterade filer. Arkiven i `/srv/samba/arkiv` på SRV-02-LNX delas inte ut och kan inte ändras från Windows, men de sparas bara i några dagar. Leta upp det senaste arkivet från före angreppet och kopiera det till en extern disk:
+2. **Stoppa backupjobben** innan något annat görs. WSB skriver över backupen på SRV-02-LNX varje natt kl. 03:00, och arkivskriptet tar bort arkiv som är äldre än 4 dagar kl. 07:00. Annars kan den sista rena kopian försvinna.
+   - På SRV-01-DC: kör `wbadmin disable backup -quiet`. Schemat slås på igen efteråt med kommandot i [Backup av SRV-01-DC](how-to/how-to-backup-windows-server.md), avsnitt 3 steg 4.
+   - På SRV-02-LNX: leta upp cron-raden för arkivskriptet och sätt `#` framför den. Ligger den i roots crontab ändras den med `sudo crontab -e`:
+
+     ```bash
+     sudo grep -rn arkivera-backup /etc/crontab /etc/cron.d /var/spool/cron
+     ```
+
+3. **Informera** ledningen.
+4. **Spara det rena arkivet.** Arkiven i `/srv/samba/arkiv` på SRV-02-LNX delas inte ut och kan inte ändras från Windows. Leta upp det senaste arkivet från före angreppet och kopiera det till en extern disk:
 
    ```bash
    sudo ls -la /srv/samba/arkiv/
    ```
 
-4. **Byt lösenord** på konton som kan vara kapade, även adminkonton. Lösenordet för `backupuser` måste i så fall bytas både i AD och i Samba, och backupschemat sättas upp igen ([Backup av SRV-01-DC](how-to/how-to-backup-windows-server.md), avsnitt 2 och 3).
-5. **Ta reda på omfattningen:** vilka mappar som är drabbade och sedan när. Loggar att börja i:
+5. **Byt lösenord** på konton som kan vara kapade, även adminkonton. Lösenordet för `backupuser` måste i så fall bytas både i AD och i Samba, och backupschemat sättas upp igen ([Backup av SRV-01-DC](how-to/how-to-backup-windows-server.md), avsnitt 2 och 3).
+6. **Ta reda på omfattningen:** vilka mappar som är drabbade och sedan när. Loggar att börja i:
 
    | Server | Logg |
    |---|---|
@@ -76,8 +84,8 @@ Tecken: filer som inte går att öppna eller har fått nya filändelser, ett med
    | SRV-01-DC | Brandväggens logg `C:\Windows\System32\logfiles\firewall\domainfw.log` ([Windows-brandväggen](how-to/hardening/windows-brandvagg.md)) |
    | SRV-02-LNX | Inloggningar över SSH: `sudo journalctl -u ssh` |
 
-6. **Återställ** de drabbade filerna enligt [En fil eller mapp har raderats](#en-fil-eller-mapp-har-raderats), från en version från före angreppet. Öppna några filer i testmappen och kontrollera att de inte är krypterade innan något kopieras tillbaka. En smittad dator installeras om i stället för att städas.
-7. **Anmäl.** Ledningen beslutar om polisanmälan. Kan personuppgifter ha kommit ut ska det anmälas till IMY inom 72 timmar.
+7. **Återställ** de drabbade filerna. Började angreppet efter senaste backupen kl. 03:00 återställs de från den enligt [En fil eller mapp har raderats](#en-fil-eller-mapp-har-raderats). Började det tidigare är backupen på delningen också drabbad, och de rena filerna finns bara i ett arkiv. Det är inte provat ännu, se [Kända luckor](#kända-luckor). Öppna några filer i testmappen och kontrollera att de inte är krypterade innan något kopieras tillbaka. En smittad dator installeras om i stället för att städas.
+8. **Anmäl.** Ledningen beslutar om polisanmälan. Kan personuppgifter ha kommit ut ska det anmälas till IMY inom 72 timmar från upptäckt.
 
 ## SRV-01-DC är nere
 
@@ -99,7 +107,7 @@ Märks på att ingen kan logga in på en ny dator, att mapparna och namnen i nä
 
 Märks på att nattens backup misslyckas och att startsidan inte går att nå. Ingen förlorar åtkomst till sina filer, eftersom de ligger på SRV-01-DC.
 
-1. Öppna serverns konsol via iDRAC från adminklienten: `https://192.168.99.20`.
+1. Öppna serverns konsol via iDRAC från adminklienten: `https://192.168.99.20` ([IP-planen](reference/ip-plan.md)).
 2. När servern är igång, kontrollera tjänsterna och disken:
 
    ```bash
@@ -111,6 +119,8 @@ Märks på att nattens backup misslyckas och att startsidan inte går att nå. I
 4. Måste servern installeras om: följ [Tutorial 001](tutorials/001.md), avsnitt 2 i [Backup av SRV-01-DC](how-to/how-to-backup-windows-server.md) och [UFW](how-to/hardening/ufw.md). Konfigurationen säkerhetskopieras inte ännu ([#52](https://github.com/Labontese/infra-sstab/issues/52)).
 
 ## En fil eller mapp har raderats
+
+WSB skriver över backupen varje natt, så `wbadmin get versions` visar bara en version: den från kl. 03:00. En fil som raderades före den backupen finns inte där, bara i ett äldre arkiv i `/srv/samba/arkiv` ([Kända luckor](#kända-luckor)).
 
 Kör i PowerShell på SRV-01-DC, inloggad med adminkontot.
 
@@ -144,7 +154,7 @@ Följ [Vid misslyckad backup](how-to/rutin-backup.md#vid-misslyckad-backup) och 
 | Ingen kopia av backupen utanför SRV-02-LNX | Går SRV-02-LNX sönder försvinner alla backuper. 3-2-1-regeln uppfylls inte | [#38](https://github.com/Labontese/infra-sstab/issues/38) |
 | Återställning av AD (System State) är inte provad | Det är inte känt om och hur snabbt SRV-01-DC kan återställas | [#36](https://github.com/Labontese/infra-sstab/issues/36) |
 | Konfigurationen på SRV-02-LNX säkerhetskopieras inte | Servern måste byggas upp igen för hand | [#52](https://github.com/Labontese/infra-sstab/issues/52) |
-| Återställning från ett arkiv i `/srv/samba/arkiv` är inte provad | Det är inte känt hur lång tid det tar att läsa in ett äldre arkiv | – |
+| Återställning från ett arkiv i `/srv/samba/arkiv` är inte provad | En fil som raderades före senaste backupen, eller filer från före ett angrepp, finns bara i ett arkiv. Det är inte känt hur ett arkiv läses in eller hur lång tid det tar | [#37](https://github.com/Labontese/infra-sstab/issues/37) |
 
 ## Incidentlogg
 
