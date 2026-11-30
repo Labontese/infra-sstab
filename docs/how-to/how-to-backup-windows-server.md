@@ -16,7 +16,7 @@ Planera, genomföra och verifiera säkerhetskopiering och återställning av Sk�
 | Destination | Samba-delningen `\\192.168.50.50\backups` på SRV-02-LNX, mappen `/srv/samba/backups` |
 | Konto | `backupuser@sost.local`, medlem i "Backup Operators". Samma namn och lösenord som Samba-användaren `backupuser` på SRV-02-LNX |
 | Metod | Schemalagd full backup med WSB varje natt kl. 03:00 |
-| Versioner | WSB skriver över förra backupen på en nätverksdelning. SRV-02-LNX kopierar därför varje ny backup till `/srv/samba/arkiv`, som inte är utdelad, och sparar kopiorna i 4 dagar. En backup är cirka 13 GB, så backupdisken måste rymma fem kopior och den senaste backupen, cirka 78 GB |
+| Versioner | WSB skriver över förra backupen på en nätverksdelning. SRV-02-LNX kopierar därför varje ny backup till `/srv/samba/arkiv`, som inte är utdelad, och sparar de 5 senaste arkiven (`SPARA=5`). Varje arkiv komprimeras som `tar.gz` (cirka 6,9 GB), vilket sparar diskutrymme jämfört med källbackupen på 13 GB |
 | Nät | Bara produktionsnätet 192.168.50.0/24. Trafiken är krypterad med SMB3 |
 | RPO | Högst ett dygn: data som skapas efter 03:00 finns i backupen nästa natt |
 | Ansvar | IT-avdelningen (gruppen `gg-it`) |
