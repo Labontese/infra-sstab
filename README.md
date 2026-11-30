@@ -7,7 +7,7 @@ Driftdokumentation för **Skämt & Sido Transport AB**, skoluppgiften Boiler Roo
 | Server | Roll | IP-adress |
 |---|---|---|
 | SRV-01-DC | Windows Server 2025: AD DS, DNS, DHCP | 192.168.50.10 |
-| SRV-02-LNX | Ubuntu Server: backup | 192.168.50.50 |
+| SRV-02-LNX | Ubuntu Server: webbserver (nginx) och backup (Samba) | 192.168.50.50 |
 | FW01 | Brandvägg och gateway | 192.168.50.1 / 192.168.99.1 |
 | SW01 | Core-switch | 192.168.99.2 |
 
@@ -48,13 +48,14 @@ Dokumentationen ligger i [docs/](docs/) och är indelad enligt [Diátaxis](https
 | [Lösenords- och utlåsningspolicy](docs/reference/losenordspolicy.md) | Default Domain Policy och PSO:er per avdelning enligt CIS Benchmark kapitel 1 |
 | [Minsta rättighet](docs/reference/least-privilege.md) | Rättigheter på domänkontrollanten enligt CIS kapitel 2.2 och behörighet per grupp |
 | [Fildelning på Windows Server](docs/reference/Fildelning.md) | Mappar och behörigheter för avdelningarnas fildelning enligt least privilege |
+| [Felsökningslogg](docs/reference/felsokningslogg.md) | Verkliga problem och lösningar med systematisk felsökningsmetodik (kursmål 7) |
 | [nginx-sökvägar](docs/reference/nginx-sokvagar.md) | Var nginx har konfiguration, webbfiler och loggar |
 
 ### Övrigt
 
 | Dokument | Innehåll |
 |---|---|
-| [Incident-playbook](docs/incident-playbook.md) | Inte påbörjad |
+| [Incident-playbook](docs/incident-playbook.md) | Vad IT gör vid ett utlåst konto, intrång eller ransomware, en server som är nere eller en raderad fil, och incidentloggen |
 | [CHANGELOG](CHANGELOG.md) | Vad som har ändrats och när |
 | [AI-logg](docs/ai-logg.md) | All AI-användning i projektet, regler för vad som får skickas till AI och mall för nya poster (kursmål 13) |
 | [Startsida för nginx](web/index.html) | Sidan som nginx på SRV-02-LNX visar, `/var/www/html/index.html` |
@@ -65,6 +66,16 @@ Mallar för nya dokument finns som `MALL.md` i varje mapp under `docs/`.
 
 Varje uppgift görs i en egen branch från `main`, med namnet `<typ>/<kort-beskrivning>` där typen är `feature/`, `fix/` eller `docs/`. Allt går till `main` via Pull Request med review av någon annan i teamet. Se [Git-arbetssätt](docs/how-to/git-arbetssatt.md).
 
-PR-mallen i [.github/pull_request_template.md](.github/pull_request_template.md) fylls i automatiskt när du skapar en PR på GitHub. Den innehåller en AI-logg där all AI-användning dokumenteras (kursmål 13).
+PR-mallen i [.github/pull_request_template.md](.github/pull_request_template.md) fylls i automatiskt när du skapar en PR på GitHub.
+
+**AI-logg (kursmål 13):** alla i teamet loggar sin AI-användning i [AI-loggen](docs/ai-logg.md):
+
+| Situation | Gör så här |
+|---|---|
+| AI användes i en PR | Fyll i AI-loggen i PR-mallen och lägg till en rad i översikten i AI-loggen med länk till PR:en |
+| AI användes utan PR, till exempel felsökning i labben | Lägg till en rad i översikten och en post enligt mallen i AI-loggen |
+| Ingen AI användes | Skriv "Ingen AI användes." i PR-mallens AI-logg |
+
+Lösenord, nycklar och andra hemligheter skickas aldrig till AI. Reglerna för vad som får skickas står i AI-loggen.
 
 **Team:** Daniel, Jan, Jonas och Liam.
