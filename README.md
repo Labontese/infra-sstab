@@ -37,6 +37,7 @@ Dokumentationen ligger i [docs/](docs/) och är indelad enligt [Diátaxis](https
 | [Härdning: SSH](docs/how-to/hardening/ssh.md) | Inställningar i `sshd_config` mot brute force och obehörig inloggning |
 | [Härdning: automatiska säkerhetsuppdateringar](docs/how-to/hardening/autouppdateringar.md) | `unattended-upgrades` på Ubuntu Server |
 | [Härdning: Windows-brandväggen](docs/how-to/hardening/windows-brandvagg.md) | Brandväggen på SRV-01-DC: profiler enligt CIS via GPO, regler bara från produktionsnätet |
+| [Härdning: tjänster och portar](docs/how-to/hardening/tjanster-och-portar.md) | Inaktivering av onödiga tjänster (Print Spooler, SMBv1, CUPS, Avahi) enligt minsta rättighet |
 
 ### Referens – exakta fakta
 
@@ -50,6 +51,12 @@ Dokumentationen ligger i [docs/](docs/) och är indelad enligt [Diátaxis](https
 | [Fildelning på Windows Server](docs/reference/Fildelning.md) | Mappar och behörigheter för avdelningarnas fildelning enligt least privilege |
 | [Felsökningslogg](docs/reference/felsokningslogg.md) | Verkliga problem och lösningar med systematisk felsökningsmetodik (kursmål 7) |
 | [nginx-sökvägar](docs/reference/nginx-sokvagar.md) | Var nginx har konfiguration, webbfiler och loggar |
+
+### Förklaring – förstå varför
+
+| Dokument | Innehåll |
+|---|---|
+| [Backupstrategi](docs/explanation/backupstrategi.md) | Varför backupen är byggd som den är: hotbild, RPO och RTO, arkivet, verktygen och det som saknas (3-2-1) |
 
 ### Övrigt
 

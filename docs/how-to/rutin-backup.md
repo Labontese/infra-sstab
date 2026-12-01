@@ -2,7 +2,8 @@
 
 Gäller löpande drift av backupen som beskrivs i
 docs/how-to/how-to-backup-windows-server.md. Ansvarig: IT-avdelningen
-(gruppen gg-it).
+(gruppen gg-it). Varför backupen är byggd så förklaras i
+[Backupstrategi](../explanation/backupstrategi.md).
 
 ## Dagliga kontroller
 
@@ -61,7 +62,7 @@ egen loggrad (skrivs till syslog/cron-mail) visar OK eller FEL.
 |---|---|---|
 | Återställa en mapp från `C:\Fildelning` | Var 3:e månad | 2026-11-11 (25 sekunder, se how-to-guiden) |
 | Återställa DHCP-databasen | Var 3:e månad | Inte ännu provat, se #[DHCP-ärendet] |
-| Återställa System State (AD) | Minst en gång per år | Inte ännu provat, kräver omstart i DSRM |
+| Återställa System State (AD) | Minst en gång per år | 2026-11-30 (cirka 1 timme, se how-to-guiden) |
 
 Resultatet skrivs som står i avsnittet **Verifiering** i [How-to-backup-windows-server](/docs/how-to/how-to-backup-windows-server.md) , med datum, vad som
 testades och resultatet, på samma sätt som provet 2026-11-11 är
