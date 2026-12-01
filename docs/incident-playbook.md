@@ -25,7 +25,8 @@ Vad IT gör när något går fel i Skämt & Sido Transports miljö: vem som gör
 |---|---|
 | RPO | Högst ett dygn. Backupen tas varje natt kl. 03:00, så ändringar sedan dess kan gå förlorade ([Backup av SRV-01-DC](how-to/how-to-backup-windows-server.md)) |
 | RTO för en mapp | 25 sekunder, uppmätt vid återställningsprovet 2026-11-11 |
-| RTO för en hel server | Inget mål är satt. Återställning av AD är inte provad ([#36](https://github.com/Labontese/infra-sstab/issues/36)) |
+| RTO för AD | Cirka 1 timme, uppmätt vid återställningsprovet 2026-11-30 ([Återställa AD](how-to/how-to-backup-windows-server.md#6-återställa-ad-system-state)) |
+| RTO för en hel server | Inget mål är satt. Backupen räcker inte för en server som inte startar, se [Kända luckor](#kända-luckor) |
 
 ## Ett konto är utlåst
 
@@ -101,7 +102,8 @@ Märks på att ingen kan logga in på en ny dator, att mapparna och namnen i nä
    ```
 
 4. Är DHCP-databasen förstörd: följ [Återställa DHCP](how-to/how-to-backup-windows-server.md#5-återställa-dhcp).
-5. Startar inte Windows måste servern återställas från backupen. Det är inte provat ännu ([#36](https://github.com/Labontese/infra-sstab/issues/36)).
+5. Är AD skadat, eller har många objekt raderats: följ [Återställa AD](how-to/how-to-backup-windows-server.md#6-återställa-ad-system-state). Det tar cirka 1 timme, och allt som har ändrats i AD efter backupen kl. 03:00 försvinner.
+6. Startar inte Windows alls räcker inte backupen, eftersom den inte innehåller hela servern. Se [Kända luckor](#kända-luckor).
 
 ## SRV-02-LNX är nere
 
@@ -152,7 +154,7 @@ Följ [Vid misslyckad backup](how-to/rutin-backup.md#vid-misslyckad-backup) och 
 | Lucka | Risk | Ärende |
 |---|---|---|
 | Ingen kopia av backupen utanför SRV-02-LNX | Går SRV-02-LNX sönder försvinner alla backuper. 3-2-1-regeln uppfylls inte | [#38](https://github.com/Labontese/infra-sstab/issues/38) |
-| Återställning av AD (System State) är inte provad | Det är inte känt om och hur snabbt SRV-01-DC kan återställas | [#36](https://github.com/Labontese/infra-sstab/issues/36) |
+| Backupen innehåller inte hela SRV-01-DC (bare metal), bara System State och utvalda mappar | Startar inte servern alls måste Windows installeras om innan något kan återställas. Det är inte provat | – |
 | Konfigurationen på SRV-02-LNX säkerhetskopieras inte | Servern måste byggas upp igen för hand | [#52](https://github.com/Labontese/infra-sstab/issues/52) |
 | Återställning från ett arkiv i `/srv/samba/arkiv` är inte provad | En fil som raderades före senaste backupen, eller filer från före ett angrepp, finns bara i ett arkiv. Det är inte känt hur ett arkiv läses in eller hur lång tid det tar | [#37](https://github.com/Labontese/infra-sstab/issues/37) |
 
