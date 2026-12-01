@@ -186,6 +186,15 @@ Skripten ska tåla att köras om. Kör alla fem en gång till i samma ordning oc
 
 Inget skript ska ge fel. `ad-struktur.ps1` frågar inte efter lösenord, eftersom testanvändarna redan finns.
 
+## Det här gör skripten inte
+
+Gör de här stegen för hand efter skripten:
+
+- Skapa OU:n `Tjänstekonton`. Backupguiden skapar `backupuser` där.
+- Skapa adminkontona `adm-<namn>`, se [least-privilege.md](../reference/least-privilege.md).
+- Kör `redircmp` så att nya datorer hamnar i `Datorer` i stället för `CN=Computers`.
+- Sätt behörigheterna på huvudmappen `C:\Fildelning`.
+
 ## Resultat
 
 SRV-01-DC 2026-11-30: domänkontrollant för `sost.local` med AD DS och DNS, utan projektets OU:er, grupper och delningar. Alla fem skripten kördes utan fel. En andra körning gav inga fel och inga dubbletter.
@@ -229,7 +238,7 @@ Från KLIENT-01, inloggad som `SOST\test-hr`. `whoami /groups` visar HR:s gruppe
 | Gemensamma dokument | OK | Nekad |
 | Ekonomi, Ledning, IT, Lager | Nekad | – |
 
-![Läs- och skrivprov mot delningarna som test-hr](bilder/skript-06-klienttest-test-hr.jpg)
+![Läs- och skrivprov mot delningarna som test-hr](bilder/skript-06-klienttest-test-hr.png)
 
 ### losenordspolicy.ps1
 
@@ -265,6 +274,14 @@ SeDenyRemoteInteractiveLogonRight = gg-anstallda,*S-1-5-32-546
 
 ![Utdata från startsida.ps1](bilder/skript-09-startsida.png)
 
+Före flytten låg KLIENT-01 i `CN=Computers`, där GPO:n inte når den:
+
+![Get-GPInheritance och Get-ADComputer före flytten](bilder/skript-10-klient-fore-flytt.png)
+
+Efter `Move-ADObject` till `Datorer`, omstart och `gpupdate /force` visar `gpresult` att `Klienter - Startsida` tillämpas på KLIENT-01:
+
+![gpresult på KLIENT-01 efter flytten](bilder/skript-11-gpresult-klient.png)
+
 ### Omkörning
 
 Efter den andra körningen av alla fem skripten:
@@ -280,4 +297,4 @@ Efter den andra körningen av alla fem skripten:
 
 `ad-struktur.ps1` frågade inte efter lösenord, eftersom testanvändarna fanns.
 
-![Andra körningen av skripten och räkningen efteråt](bilder/skript-10-omkorning.jpg)
+![Räkningen efter andra körningen](bilder/skript-12-omkorning.png)
