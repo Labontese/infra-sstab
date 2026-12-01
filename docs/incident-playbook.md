@@ -61,7 +61,7 @@ Låses flera konton samtidigt kan någon försöka gissa lösenord. Hantera det 
 Tecken: filer som inte går att öppna eller har fått nya filändelser, ett meddelande om lösensumma, många låsta konton eller inloggningar som ingen känner igen.
 
 1. **Isolera.** Koppla bort den drabbade datorn från nätverket direkt: dra ur nätverkskabeln eller stäng av wifi. Stäng inte av datorn, så att det går att se vad som har hänt.
-2. **Stoppa backupjobben** innan något annat görs. WSB skriver över backupen på SRV-02-LNX varje natt kl. 03:00, och arkivskriptet tar bort arkiv som är äldre än 4 dagar kl. 07:00. Annars kan den sista rena kopian försvinna.
+2. **Stoppa backupjobben** innan något annat görs. WSB skriver över backupen på SRV-02-LNX varje natt kl. 03:00, och kl. 07:00 sparar arkivskriptet bara de fem senaste arkiven. Annars kan den sista rena kopian försvinna.
    - På SRV-01-DC: kör `wbadmin disable backup -quiet`. Schemat slås på igen efteråt med kommandot i [Backup av SRV-01-DC](how-to/how-to-backup-windows-server.md), avsnitt 3 steg 4.
    - På SRV-02-LNX: leta upp cron-raden för arkivskriptet och sätt `#` framför den. Ligger den i roots crontab ändras den med `sudo crontab -e`:
 

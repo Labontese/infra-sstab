@@ -61,6 +61,7 @@ Labbmiljön för Skämt & Sido Transport AB är fiktiv. Dess interna IP-adresser
 | 2026-11-30 | Jonas | Guide för att stänga av onödiga tjänster och portar på Windows och Linux enligt CIS | Google Antigravity (Gemini) | [PR #80](https://github.com/Labontese/infra-sstab/pull/80) | Nej |
 | 2026-11-30 | Daniel | Gå igenom punkterna i #54 mot main och rätta servern för mapparna i `least-privilege.md` | Claude Code (Claude Opus 5.5) | #83 | Nej |
 | 2026-11-30 | Daniel | Prova återställning av AD (System State) i testmiljön och skriva guiden | Claude Code (Claude Opus 5.5) | #81 | Ja: stegen sa inte först att DSRM kräver inloggning som `.\Administrator`, och platshållaren `<version>` tolkades av cmd som en fil. Incidentplanen påstod att en server som inte startar kan återställas från backupen, men backupen innehåller inte hela servern. Rättat |
+| 2026-11-30 | Daniel | Förklaring av backupstrategin i `explanation/backupstrategi.md`: hotbild, RPO och RTO, arkivet, verktygen och det som saknas | Claude Code (Claude Opus 5.5) | #87 | Ja: förslaget om en kopia i molnet (3-2-1) var skrivet som ett beslut, och en mening om företagets storlek saknade källa. Båda rättade. En länk till `#4-verifiering` togs bort, eftersom #82 numrerar om avsnitten |
 
 ## Mall
 

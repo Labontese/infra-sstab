@@ -2,7 +2,8 @@
 
 Gäller löpande drift av backupen som beskrivs i
 docs/how-to/how-to-backup-windows-server.md. Ansvarig: IT-avdelningen
-(gruppen gg-it).
+(gruppen gg-it). Varför backupen är byggd så förklaras i
+[Backupstrategi](../explanation/backupstrategi.md).
 
 ## Dagliga kontroller
 

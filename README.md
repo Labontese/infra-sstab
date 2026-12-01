@@ -52,6 +52,12 @@ Dokumentationen ligger i [docs/](docs/) och är indelad enligt [Diátaxis](https
 | [Felsökningslogg](docs/reference/felsokningslogg.md) | Verkliga problem och lösningar med systematisk felsökningsmetodik (kursmål 7) |
 | [nginx-sökvägar](docs/reference/nginx-sokvagar.md) | Var nginx har konfiguration, webbfiler och loggar |
 
+### Förklaring – förstå varför
+
+| Dokument | Innehåll |
+|---|---|
+| [Backupstrategi](docs/explanation/backupstrategi.md) | Varför backupen är byggd som den är: hotbild, RPO och RTO, arkivet, verktygen och det som saknas (3-2-1) |
+
 ### Övrigt
 
 | Dokument | Innehåll |
