@@ -58,7 +58,11 @@ Labbmiljön för Skämt & Sido Transport AB är fiktiv. Dess interna IP-adresser
 | 2026-11-26 | Jan | Testa fildelning från Linux och förbättra dokumentationen för steg 7 i `Fildelning.md` | OpenAI Codex | [PR #76](https://github.com/Labontese/infra-sstab/pull/76) | Nej |
 | 2026-11-27 | Daniel | Incidentplan i `incident-playbook.md` utifrån självstudiematerialet om backup och driftkontinuitet | Claude Code (Claude Opus 5.5) | #78 | Ja: `ls` av arkivmappen saknade `sudo`, och länken till felsökningsloggen pekade på en fil som inte fanns på main. Liam hittade i granskningen att äldre raderade filer bara finns i arkivet och att rotationen måste stoppas vid ransomware. Rättat. Återställningskommandona är inte provade |
 | 2026-11-27 | Jan | Förstå felsökningskommandona (`smbclient`, `Get-Acl`) och förbättra dokumentationen av IT-fallet i `felsokningslogg.md` | OpenAI Codex | [PR #79](https://github.com/Labontese/infra-sstab/pull/79) | Nej |
+| 2026-11-30 | Jan | Stöd när jag byggde om SRV-01-DC, förklaringar av kommandon, förslag på verifieringskommandon och hjälp att formulera guiden tydligare | Claude (claude.ai, Claude Opus 5.5) | `docs/how-to/bygg-om-ad-med-skript.md` | Ja, se [posten nedan](#2026-11-30--jan--dokumentation-och-verifiering-av-skripten) |
 | 2026-11-30 | Jonas | Guide för att stänga av onödiga tjänster och portar på Windows och Linux enligt CIS | Google Antigravity (Gemini) | [PR #80](https://github.com/Labontese/infra-sstab/pull/80) | Nej |
+| 2026-11-30 | Daniel | Gå igenom punkterna i #54 mot main och rätta servern för mapparna i `least-privilege.md` | Claude Code (Claude Opus 5.5) | #83 | Nej |
+| 2026-11-30 | Daniel | Prova återställning av AD (System State) i testmiljön och skriva guiden | Claude Code (Claude Opus 5.5) | #81 | Ja: stegen sa inte först att DSRM kräver inloggning som `.\Administrator`, och platshållaren `<version>` tolkades av cmd som en fil. Incidentplanen påstod att en server som inte startar kan återställas från backupen, men backupen innehåller inte hela servern. Rättat |
+| 2026-11-30 | Daniel | Förklaring av backupstrategin i `explanation/backupstrategi.md`: hotbild, RPO och RTO, arkivet, verktygen och det som saknas | Claude Code (Claude Opus 5.5) | #87 | Ja: förslaget om en kopia i molnet (3-2-1) var skrivet som ett beslut, och en mening om företagets storlek saknade källa. Båda rättade. En länk till `#4-verifiering` togs bort, eftersom #82 numrerar om avsnitten |
 | 2026-11-30 | Jonas | Säkerhetschecklista för Windows Server och Ubuntu Server enligt CIS Benchmark | Google Antigravity (Gemini) | [PR #85](https://github.com/Labontese/infra-sstab/pull/85) | Nej |
 
 ## Mall
@@ -125,3 +129,17 @@ Kopiera blocket, lägg det under "Poster" och fyll i.
 6. **Begränsningar & Lärdomar:**
    - **Verifiering:** Funktionstester i WSL, shellcheck i VS Code, mätning och test av filrättigheter i labbet
    - **Avvikelser:** Codex hittade fel i Claude Codes förslag i två av tre granskningar, till exempel att ett avbrott kunde lämna ett trasigt arkiv under rätt namn. Claude Code skrev i reviewen att `chmod 400` inte skyddar mot ransomware, medan en annan AI påstod motsatsen. Ett test i labbet visade att båda var för kategoriska: `chmod 400` stoppar konton som varken äger filen eller är root, men inte root eller ägaren. Förtydligandet lades som kommentar på #46
+
+### 2026-11-30 – Jan – Dokumentation och verifiering av skripten
+
+1. **Användningsfall / Syfte:** Skriva om min dokumentation av skripten i `scripts/windows/` på ett tydligare sätt, förstå kommandona jag använde och få kommandon för att verifiera resultatet
+2. **Verktyg & Modell:** Claude (claude.ai, Claude Opus 5.5)
+3. **Prompt / Metod:** Jag körde skripten själv på SRV-01-DC och skickade skärmbilder och utdata. Claude förklarade kommandona, gav förslag på verifieringskommandon och hjälpte mig skriva om guiden på ett bättre sätt.
+4. **Data som matats in:** Skärmbilder och utdata från labbmiljön, repots dokumentation och skript
+   - [x] Inga hemligheter (lösenord, API-nycklar, privata SSH-nycklar, åtkomsttokens)
+   - [x] Inga personuppgifter eller riktiga kunddata
+   - [x] Interna uppgifter (IP-adresser, kontonamn, arkitektur) är bedömda som okej att dela, labbmiljön är fiktiv
+5. **Resultat & Värde:** Guiden är tydligare och alla resultat är verifierade med kommandon och skärmbilder
+6. **Begränsningar & Lärdomar:**
+   - **Verifiering:** Alla kommandon kördes i miljön och resultaten jämfördes med förväntat utfall innan de skrevs in i guiden.
+   - **Avvikelser:** Två förslag från Claude fungerade inte vid test och rättades. `Get-DnsClientServerAddress` innehöll ett osynligt tecken och gav `CommandNotFoundException`. `New-ADUser` saknade `-Path`, så testkontona hamnade i `CN=Users`. `Remove-Computer` gav *Access is denied*.

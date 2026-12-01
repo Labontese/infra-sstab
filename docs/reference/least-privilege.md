@@ -110,7 +110,7 @@ Gruppen `gg-it` får hantera användarkonton i företagets OU utan att vara med 
 | `gg-lager` | RW Lager, R Gemensamt | Nej | Nej | Nej | `pso-lager` |
 | Adminkonton (`adm-<namn>`) | – | Ja | Ja | Ja | Default Domain Policy |
 
-Mapparna delas från en Windows-server. Vilken server är inte bestämt än. Lösenordspolicyerna beskrivs i [losenordspolicy.md](losenordspolicy.md).
+Mapparna delas från SRV-01-DC, se [Fildelning.md](Fildelning.md). Lösenordspolicyerna beskrivs i [losenordspolicy.md](losenordspolicy.md).
 
 ## Resultat
 
