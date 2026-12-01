@@ -199,6 +199,8 @@ Gör de här stegen för hand efter skripten:
 
 SRV-01-DC 2026-11-30: domänkontrollant för `sost.local` med AD DS och DNS, utan projektets OU:er, grupper och delningar. Alla fem skripten kördes utan fel. En andra körning gav inga fel och inga dubbletter.
 
+Klienttestet som test-hr och kontrollen av startsidan på KLIENT-01 kördes igen 2026-12-01.
+
 ### ad-struktur.ps1
 
 OU-strukturen följer [OU.md](../reference/OU.md), med nivån `Användare` under `SkamtSidoTransport`.
