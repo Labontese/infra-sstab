@@ -12,11 +12,6 @@ Klona repot. Skriptet ligger i [scripts/linux/testa-delningar.sh](../../scripts/
 git clone https://github.com/Labontese/infra-sstab.git
 cd infra-sstab
 ```
-```bash
-git clone --single-branch --branch feature/skript-behorigheter \
-    https://github.com/Labontese/infra-sstab.git infra-sstab-pr70
-cd infra-sstab-pr70
-```
 
 ## Kör skriptet
 
