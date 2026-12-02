@@ -16,7 +16,7 @@ Planera, genomföra och verifiera säkerhetskopiering och återställning av Sk�
 | Destination | Samba-delningen `\\192.168.50.50\backups` på SRV-02-LNX, mappen `/srv/samba/backups` |
 | Konto | `backupuser@sost.local`, medlem i "Backup Operators". Samma namn och lösenord som Samba-användaren `backupuser` på SRV-02-LNX |
 | Metod | Schemalagd full backup med WSB varje natt kl. 03:00 |
-| Versioner | WSB skriver över förra backupen på en nätverksdelning. SRV-02-LNX kopierar därför varje ny backup till `/srv/samba/arkiv`, som inte är utdelad, och sparar kopiorna i 4 dagar. En backup är cirka 13 GB, så backupdisken måste rymma fem kopior och den senaste backupen, cirka 78 GB |
+| Versioner | WSB skriver över förra backupen på en nätverksdelning. SRV-02-LNX kopierar därför varje ny backup till `/srv/samba/arkiv`, som inte är utdelad, och sparar de 5 senaste arkiven (`SPARA=5`). Varje arkiv komprimeras som `tar.gz` (cirka 6,9 GB), vilket sparar diskutrymme jämfört med källbackupen på 13 GB |
 | Nät | Bara produktionsnätet 192.168.50.0/24. Trafiken är krypterad med SMB3 |
 | RPO | Högst ett dygn: data som skapas efter 03:00 finns i backupen nästa natt |
 | RTO | En mapp: 25 sekunder. AD (System State): cirka 1 timme. Se verifieringen i avsnitt 4 och 6 |
@@ -100,6 +100,22 @@ sudo smbclient -L localhost -N
 ```
 
 Samba ska bara lyssna på `192.168.50.50:445` och loopback. Anonym listning ska ge `NT_STATUS_ACCESS_DENIED`.
+
+7. Schemalägg arkiveringsskriptet ([scripts/linux/arkivera-backup.sh](../../scripts/linux/arkivera-backup.sh)) som `root`. Skriptet packar hela `/srv/samba/backups` (både `WindowsImageBackup/SRV-01-DC` och eventuella undermappar för separata avdelningsbackuper från [separata-backupscheman.md](../tutorials/separata-backupscheman.md)) till daterade arkiv i `/srv/samba/arkiv/backup_YYYY-MM-DD.tar.gz`:
+
+   ```bash
+   sudo cp scripts/linux/arkivera-backup.sh /usr/local/bin/arkivera-backup.sh
+   sudo chmod 700 /usr/local/bin/arkivera-backup.sh
+   ```
+
+   Lägg in i rootens crontab (`sudo crontab -e`) så att arkiveringen körs kl. 07:00 varje morgon (med god marginal efter nattens WSB-backup kl. 03:00):
+
+   ```cron
+   # Arkivera nattens Windows-backup kl. 07:00 varje morgon
+   0 7 * * * /usr/local/bin/arkivera-backup.sh >> /var/log/arkivera-backup.log 2>&1
+   ```
+
+   Loggen sparas i `/var/log/arkivera-backup.log` och kan kontrolleras med `cat /var/log/arkivera-backup.log`.
 
 ## 3. Genomförande på SRV-01-DC
 
@@ -200,6 +216,24 @@ C:\Fildelning\HR BUILTIN\Administrators:(F)
 | HR-användaren efter återställningen | Kan skriva i HR, kan läsa men inte skriva i Gemensamma dokument, nekas i Ekonomi |
 
 Versionen i `wbadmin get versions` anges i UTC: `09:41` är 10:41 svensk tid.
+
+### Återställning av äldre version ur arkivet på Linux
+
+Om en fil eller mapp som ska återställas togs bort för flera dagar sedan och inte längre finns i den senaste nattliga backupen på delningen, hämtas den från Linux-arkivet:
+
+1. **Lista tillgängliga historiska arkiv på SRV-02-LNX:**
+   ```bash
+   ls -lh /srv/samba/arkiv/
+   ```
+
+2. **Packa upp önskat datums arkiv till delningen:**
+   ```bash
+   sudo tar -xzf /srv/samba/arkiv/backup_2026-11-20.tar.gz -C /srv/samba/backups/
+   sudo chown -R backupuser:backupuser /srv/samba/backups
+   ```
+
+3. **Utför återställningen från Windows Server (SRV-01-DC):**
+   Nu syns den historiska backupen i Windows Server Backup. Kör `wbadmin get versions` för att hitta versions-ID och återställ filen eller mappen med `wbadmin start recovery`.
 
 ## 5. Återställa DHCP
 
