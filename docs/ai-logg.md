@@ -68,6 +68,7 @@ Labbmiljön för Skämt & Sido Transport AB är fiktiv. Dess interna IP-adresser
 | 2026-11-30 | Jonas | Säkerhetschecklista för Windows Server och Ubuntu Server enligt CIS Benchmark | Google Antigravity (Gemini) | [PR #85](https://github.com/Labontese/infra-sstab/pull/85) | Nej |
 | 2026-11-30 | Jonas | Dokumentera schemaläggning och återställning för arkivskript på SRV-02-LNX | Google Antigravity (Gemini) | [PR #82](https://github.com/Labontese/infra-sstab/pull/82) | Nej |
 | 2026-12-02 | Daniel | Gå igenom repot inför inlämningen, ta bort `test.txt`, länka rutinen för backup, rätta kursmålet för Git och uppdatera CHANGELOG | Claude Code (Claude Opus 5.5) | #88 | Ja: AI:n läste först en äldre kursplan med 16 kursmål och påstod att Git var kursmål 15. I den aktuella kursplanen med 17 kursmål är det 16, som #54 sa. Rättat |
+| 2026-12-02 | Daniel | Skriva teamets beslut om 3-2-1 i backupstrategin och stänga #38 och #52 | Claude Code (Claude Opus 5.5) | #90 | Nej |
 
 ## Mall
 

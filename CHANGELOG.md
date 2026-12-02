@@ -25,3 +25,5 @@
 ### [01.12.26] - Stängde av onödiga tjänster och portar, återställning av AD (System State) provad i testmiljön, backupstrategin i docs/explanation/ och en how-to för att bygga upp AD med skripten.
 
 ### [02.12.26] - Tog bort test.txt, länkade rutinen för backup från README, rättade länkarna och arkivets storlek i den och rättade kursmålet för Git till 16 i git-arbetssatt.md.
+
+### [02.12.26] - Teamet beslutade om kopian utanför SRV-02-LNX (3-2-1): en krypterad kopia med objektlås i molnlagring i en annan region. Beslutet står i backupstrategin. Backup av konfigurationen på SRV-02-LNX lämnas som känd lucka.
