@@ -1,6 +1,6 @@
 # How-to: Säkerhetskopiera SRV-01-DC till SRV-02-LNX och återställa
 
-Planera, genomföra och verifiera säkerhetskopiering och återställning av Skämt & Sido Transports kritiska konfigurationsfiler och data på Windows Server. Backupen tas med Windows Server Backup (WSB) och sparas på Ubuntu-filservern via Samba.
+Planera, genomföra och verifiera säkerhetskopiering och återställning av Skämt & Sido Transports kritiska konfigurationsfiler och data på Windows Server. Backupen tas med Windows Server Backup (WSB) och sparas på Ubuntu-filservern via Samba. Varför backupen är byggd så förklaras i [Backupstrategi](../explanation/backupstrategi.md).
 
 **Förutsättningar:**
 
@@ -16,9 +16,10 @@ Planera, genomföra och verifiera säkerhetskopiering och återställning av Sk�
 | Destination | Samba-delningen `\\192.168.50.50\backups` på SRV-02-LNX, mappen `/srv/samba/backups` |
 | Konto | `backupuser@sost.local`, medlem i "Backup Operators". Samma namn och lösenord som Samba-användaren `backupuser` på SRV-02-LNX |
 | Metod | Schemalagd full backup med WSB varje natt kl. 03:00 |
-| Versioner | WSB skriver över förra backupen på en nätverksdelning. SRV-02-LNX kopierar därför varje ny backup till `/srv/samba/arkiv`, som inte är utdelad, och sparar kopiorna i 4 dagar. En backup är cirka 13 GB, så backupdisken måste rymma fem kopior och den senaste backupen, cirka 78 GB |
+| Versioner | WSB skriver över förra backupen på en nätverksdelning. SRV-02-LNX kopierar därför varje ny backup till `/srv/samba/arkiv`, som inte är utdelad, och sparar de 5 senaste arkiven (`SPARA=5`). Varje arkiv komprimeras som `tar.gz` (cirka 6,9 GB), vilket sparar diskutrymme jämfört med källbackupen på 13 GB |
 | Nät | Bara produktionsnätet 192.168.50.0/24. Trafiken är krypterad med SMB3 |
 | RPO | Högst ett dygn: data som skapas efter 03:00 finns i backupen nästa natt |
+| RTO | En mapp: 25 sekunder. AD (System State): cirka 1 timme. Se verifieringen i avsnitt 4 och 6 |
 | Ansvar | IT-avdelningen (gruppen `gg-it`) |
 
 **Varför ett konto i AD.** Kontot som WSB använder mot delningen måste vara medlem i "Administrators" eller "Backup Operators" på servern som säkerhetskopieras ([Microsoft Learn: wbadmin enable backup](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-enable-backup)). Ett konto som bara finns på Ubuntu räcker inte. Backup Operators kan ta och återställa backup men inte administrera domänen, vilket följer minsta rättighet.
@@ -99,6 +100,22 @@ sudo smbclient -L localhost -N
 ```
 
 Samba ska bara lyssna på `192.168.50.50:445` och loopback. Anonym listning ska ge `NT_STATUS_ACCESS_DENIED`.
+
+7. Schemalägg arkiveringsskriptet ([scripts/linux/arkivera-backup.sh](../../scripts/linux/arkivera-backup.sh)) som `root`. Skriptet packar hela `/srv/samba/backups` (både `WindowsImageBackup/SRV-01-DC` och eventuella undermappar för separata avdelningsbackuper från [separata-backupscheman.md](../tutorials/separata-backupscheman.md)) till daterade arkiv i `/srv/samba/arkiv/backup_YYYY-MM-DD.tar.gz`:
+
+   ```bash
+   sudo cp scripts/linux/arkivera-backup.sh /usr/local/bin/arkivera-backup.sh
+   sudo chmod 700 /usr/local/bin/arkivera-backup.sh
+   ```
+
+   Lägg in i rootens crontab (`sudo crontab -e`) så att arkiveringen körs kl. 07:00 varje morgon (med god marginal efter nattens WSB-backup kl. 03:00):
+
+   ```cron
+   # Arkivera nattens Windows-backup kl. 07:00 varje morgon
+   0 7 * * * /usr/local/bin/arkivera-backup.sh >> /var/log/arkivera-backup.log 2>&1
+   ```
+
+   Loggen sparas i `/var/log/arkivera-backup.log` och kan kontrolleras med `cat /var/log/arkivera-backup.log`.
 
 ## 3. Genomförande på SRV-01-DC
 
@@ -200,6 +217,24 @@ C:\Fildelning\HR BUILTIN\Administrators:(F)
 
 Versionen i `wbadmin get versions` anges i UTC: `09:41` är 10:41 svensk tid.
 
+### Återställning av äldre version ur arkivet på Linux
+
+Om en fil eller mapp som ska återställas togs bort för flera dagar sedan och inte längre finns i den senaste nattliga backupen på delningen, hämtas den från Linux-arkivet:
+
+1. **Lista tillgängliga historiska arkiv på SRV-02-LNX:**
+   ```bash
+   ls -lh /srv/samba/arkiv/
+   ```
+
+2. **Packa upp önskat datums arkiv till delningen:**
+   ```bash
+   sudo tar -xzf /srv/samba/arkiv/backup_2026-11-20.tar.gz -C /srv/samba/backups/
+   sudo chown -R backupuser:backupuser /srv/samba/backups
+   ```
+
+3. **Utför återställningen från Windows Server (SRV-01-DC):**
+   Nu syns den historiska backupen i Windows Server Backup. Kör `wbadmin get versions` för att hitta versions-ID och återställ filen eller mappen med `wbadmin start recovery`.
+
 ## 5. Återställa DHCP
 
 DHCP-databasen finns inte i System State. Den ligger i mappen
@@ -251,9 +286,104 @@ Kör i PowerShell som administratör på SRV-01-DC.
    Get-DhcpServerv4OptionValue -ScopeId <scope>
    ```
 
+## 6. Återställa AD (System State)
+
+System State innehåller AD-databasen, de AD-integrerade DNS-zonerna och SYSVOL med GPO:erna. Den återställs i DSRM (Directory Services Restore Mode), där AD är avstängt. AD går tillbaka till läget vid backupen kl. 03:00, och allt som har ändrats i AD efter det försvinner.
+
+### Vilken metod passar
+
+| Situation | Metod |
+|---|---|
+| AD på SRV-01-DC är skadat, eller många objekt är raderade eller ändrade | Återställ System State enligt stegen nedan |
+| Ett enskilt objekt, till exempel en användare, är raderat | AD-papperskorgen, om den är påslagen. Den är av i `sost.local`, och att slå på den går inte att ångra. Utan den återställs System State enligt stegen nedan |
+| Samma fall i en domän med flera DC:er | Efter återställningen måste objektet återställas auktoritativt med `ntdsutil`, annars skriver de andra DC:erna över det med raderingen. Med bara SRV-01-DC behövs det inte |
+
+### Förutsättningar
+
+- DSRM-lösenordet. Är det okänt, sätt ett nytt i normalt läge före omstarten. `ntdsutil` frågar efter lösenordet:
+
+  ```
+  ntdsutil "set dsrm password" "reset password on server null" q q
+  ```
+
+- Lösenordet för `backupuser`.
+- Vid ett prov: en snapshot eller full backup av servern, så att provet går att ångra.
+
+### Genomförande
+
+Kör i en kommandotolk (cmd) som administratör.
+
+1. Starta om i DSRM:
+
+   ```
+   bcdedit /set safeboot dsrepair
+   shutdown /r /t 0
+   ```
+
+2. Välj **Other user** och logga in som `.\Administrator` med DSRM-lösenordet. Domänkontona fungerar inte, eftersom AD är avstängt. Det står "Safe Mode" i skärmens hörn.
+3. Lista versionerna. När wbadmin frågar anges Samba-kontot `backupuser`, utan domän:
+
+   ```
+   wbadmin get versions -backupTarget:\\192.168.50.50\backups
+   ```
+
+   Skriv upp *Version identifier*, till exempel `11/30/2026-02:00`. Den anges i UTC.
+4. Starta återställningen. Byt `<version>` mot värdet från steg 3. Står `<` kvar tolkar cmd det som en fil, och felet blir "The system cannot find the file specified":
+
+   ```
+   wbadmin start systemstaterecovery -version:<version> -backupTarget:\\192.168.50.50\backups -machine:SRV-01-DC -authsysvol
+   ```
+
+   wbadmin frågar tre gånger. Svara `Y` på alla:
+   - Återställning från en nätverksdelning: servern kan bli oanvändbar om nätet bryts under återställningen.
+   - DFSR och SYSVOL synkroniseras om.
+   - Återställningen kan inte pausas eller avbrytas.
+
+   Klicka inte i fönstret medan den kör, för då pausas den. `-authsysvol` gör återställningen av SYSVOL auktoritativ. Med bara en DC finns ingen annan kopia av SYSVOL att synkronisera från, så GPO:erna ska komma från backupen.
+5. När wbadmin är klar: ta bort DSRM-startvalet och starta om, i den ordningen. Annars startar servern i DSRM igen:
+
+   ```
+   bcdedit /deletevalue safeboot
+   shutdown /r /t 0
+   ```
+
+6. Logga in som domänadministratör. Vid den första inloggningen öppnas ett cmd-fönster där wbadmin skriver att återställningen är klar. Tryck Enter. Kontrollera sedan i PowerShell:
+
+   ```powershell
+   Get-Service NTDS, DNS, Netlogon, DFSR, Kdc
+   Get-SmbShare -Name SYSVOL, NETLOGON
+   dcdiag /test:sysvolcheck /test:netlogons
+   ```
+
+   Logga också in som en vanlig användare på en klient.
+7. Sätt DSRM-lösenordet igen enligt Förutsättningar. Återställningen tar med registret från backupen och kan ha tagit tillbaka det gamla lösenordet.
+
+### Verifiering
+
+Provat 2026-11-30. Användaren `test-lager` raderades efter nattens backup, och System State återställdes i DSRM från backupen kl. 03:00 med `-authsysvol`.
+
+| Kontroll | Före | Efter |
+|---|---|---|
+| Användare, grupper, datorer, OU:er och GPO:er | 11, 63, 2, 14 och 5 | Samma |
+| Kontrollsumma över alla användar- och gruppnamn | – | Samma som före |
+| DNS-poster i `sost.local` och `_msdcs.sost.local` | 21 och 12 | Samma |
+| `test-lager` | Raderad | Tillbaka, med grupperna `gg-anstallda` och `gg-lager` |
+| SYSVOL och NETLOGON | Utdelade | Utdelade |
+| `dcdiag /test:sysvolcheck /test:netlogons /test:advertising` | – | Inga fel |
+| DFSR | – | Händelse 4108: auktoritativ återställning av SYSVOL genomförd |
+| Inloggning som `test-lager` på en Windows 11-klient | – | Inloggad, och kunde skapa en fil i `\\SRV-01-DC\Lager` |
+
+| Tid | Resultat |
+|---|---|
+| Omstart i DSRM | 1 minut |
+| Återställningen i wbadmin | 56 minuter |
+| Omstart till normalt läge | 4 minuter |
+| Uppmätt RTO för AD | Cirka 1 timme med stegen i ordning. Provet tog 1 timme och 38 minuter från omstarten i DSRM, med väntan mellan stegen |
+
+Efter återställningen byter AD ut sin pool av RID-nummer, som används när nya objekt skapas. Det är normalt efter en återställning.
+
 ### Inte ännu verifierat
 
 | Vad | Varför |
 |---|---|
 | Namnmappningen för UPN i Samba | Att Samba nekar UPN utan den är provat. Att mappningen löser det är inte provat |
-| Återställning av System State (AD) | Kräver omstart i DSRM. Testas i [#36](https://github.com/Labontese/infra-sstab/issues/36) |

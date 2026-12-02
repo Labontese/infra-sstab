@@ -30,13 +30,18 @@ Dokumentationen ligger i [docs/](docs/) och är indelad enligt [Diátaxis](https
 | Dokument | Innehåll |
 |---|---|
 | [Git-arbetssätt](docs/how-to/git-arbetssatt.md) | En branch per uppgift, PR med peer review och vanliga git/gh-kommandon |
+| [Installera SRV-02-LNX med autoinstall](docs/how-to/automatisk-installation-srv-02-lnx.md) | Automatisk installation av SRV-02-LNX i VirtualBox med `user-data` och `seed.iso`, samma resultat som tutorial 001 |
 | [Backup av SRV-01-DC](docs/how-to/how-to-backup-windows-server.md) | Säkerhetskopiera SRV-01-DC till SRV-02-LNX med Windows Server Backup och återställa |
+| [Rutin för backup](docs/how-to/rutin-backup.md) | Dagliga kontroller av backupen och arkivet, vad IT gör när backupen misslyckas och återställningsprov |
 | [Felsök nginx](docs/how-to/felsok-nginx.md) | Status, konfigurationstest, brandvägg och loggar när webbsidan inte går att nå |
 | [Startsidan i Edge](docs/how-to/startsida-gpo.md) | GPO som ger klienterna startsidan på SRV-02-LNX i Edge och öppnar den vid inloggning |
+| [Bygg om AD med skripten](docs/how-to/bygg-om-ad-med-skript.md) | Bygga upp OU:er, grupper, fildelning, lösenordspolicy, minsta rättighet och startsidan på SRV-01-DC med de fem skripten och verifiera resultatet |
+| [Härdning: säkerhetschecklista](docs/how-to/hardening/checklista.md) | Samlad checklista över härdning av båda servrarna enligt CIS Benchmark |
 | [Härdning: brandvägg UFW](docs/how-to/hardening/ufw.md) | UFW-regler på SRV-02-LNX: SSH från produktionsnätet, SMB3 bara från SRV-01-DC |
 | [Härdning: SSH](docs/how-to/hardening/ssh.md) | Inställningar i `sshd_config` mot brute force och obehörig inloggning |
 | [Härdning: automatiska säkerhetsuppdateringar](docs/how-to/hardening/autouppdateringar.md) | `unattended-upgrades` på Ubuntu Server |
 | [Härdning: Windows-brandväggen](docs/how-to/hardening/windows-brandvagg.md) | Brandväggen på SRV-01-DC: profiler enligt CIS via GPO, regler bara från produktionsnätet |
+| [Härdning: tjänster och portar](docs/how-to/hardening/tjanster-och-portar.md) | Inaktivering av onödiga tjänster (Print Spooler, SMBv1, CUPS, Avahi) enligt minsta rättighet |
 
 ### Referens – exakta fakta
 
@@ -50,6 +55,12 @@ Dokumentationen ligger i [docs/](docs/) och är indelad enligt [Diátaxis](https
 | [Fildelning på Windows Server](docs/reference/Fildelning.md) | Mappar och behörigheter för avdelningarnas fildelning enligt least privilege |
 | [Felsökningslogg](docs/reference/felsokningslogg.md) | Verkliga problem och lösningar med systematisk felsökningsmetodik (kursmål 7) |
 | [nginx-sökvägar](docs/reference/nginx-sokvagar.md) | Var nginx har konfiguration, webbfiler och loggar |
+
+### Förklaring – förstå varför
+
+| Dokument | Innehåll |
+|---|---|
+| [Backupstrategi](docs/explanation/backupstrategi.md) | Varför backupen är byggd som den är: hotbild, RPO och RTO, arkivet, verktygen och det som saknas (3-2-1) |
 
 ### Övrigt
 
