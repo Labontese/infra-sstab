@@ -30,6 +30,7 @@ Dokumentationen ligger i [docs/](docs/) och är indelad enligt [Diátaxis](https
 | Dokument | Innehåll |
 |---|---|
 | [Git-arbetssätt](docs/how-to/git-arbetssatt.md) | En branch per uppgift, PR med peer review och vanliga git/gh-kommandon |
+| [Installera SRV-02-LNX med autoinstall](docs/how-to/automatisk-installation-srv-02-lnx.md) | Automatisk installation av SRV-02-LNX i VirtualBox med `user-data` och `seed.iso`, samma resultat som tutorial 001 |
 | [Backup av SRV-01-DC](docs/how-to/how-to-backup-windows-server.md) | Säkerhetskopiera SRV-01-DC till SRV-02-LNX med Windows Server Backup och återställa |
 | [Rutin för backup](docs/how-to/rutin-backup.md) | Dagliga kontroller av backupen och arkivet, vad IT gör när backupen misslyckas och återställningsprov |
 | [Felsök nginx](docs/how-to/felsok-nginx.md) | Status, konfigurationstest, brandvägg och loggar när webbsidan inte går att nå |
