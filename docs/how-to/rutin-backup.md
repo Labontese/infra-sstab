@@ -30,7 +30,7 @@ ls -la /srv/samba/arkiv/
 ```
 
 Kontrollera att det finns ett arkiv daterat idag eller igår (arkivskriptet
-körs 07:00, se [Backup skriptet](../../scripts/linux/arkivera-backup.sh)) och att storleken är rimlig, cirka 13 GB. Skriptets
+körs 07:00, se [Backup skriptet](../../scripts/linux/arkivera-backup.sh)) och att storleken är rimlig, cirka 7 GB (`tar.gz`). Skriptets
 egen loggrad (skrivs till syslog/cron-mail) visar OK eller FEL.
 
 ## Vid misslyckad backup
@@ -61,7 +61,7 @@ egen loggrad (skrivs till syslog/cron-mail) visar OK eller FEL.
 | Vad | Hur ofta | Senast provat |
 |---|---|---|
 | Återställa en mapp från `C:\Fildelning` | Var 3:e månad | 2026-11-11 (25 sekunder, se how-to-guiden) |
-| Återställa DHCP-databasen | Var 3:e månad | Inte ännu provat, se #[DHCP-ärendet] |
+| Återställa DHCP-databasen | Var 3:e månad | Inte ännu provat, se [Återställa DHCP](how-to-backup-windows-server.md#5-återställa-dhcp) |
 | Återställa System State (AD) | Minst en gång per år | 2026-11-30 (cirka 1 timme, se how-to-guiden) |
 
 Resultatet skrivs som står i avsnittet **Verifiering** i [How-to-backup-windows-server](how-to-backup-windows-server.md) , med datum, vad som
