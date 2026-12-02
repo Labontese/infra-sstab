@@ -96,3 +96,40 @@ Logg över verkliga problem som teamet stött på under installation, konfigurat
    ![NTFS efter ändringen med Modify och arv till undermappar](bilder/active-directory/felsokning-ratt-permission.png)
 
 6. **Verifiering** – `test-it` kunde ladda upp provfilen. När skriptet kördes igen visade alla 12 kontroller **OK**.
+
+### Den nattliga backupen misslyckades
+
+**Datum** 2026-12-01
+
+1. **Symptom** – På morgonen visade `Get-WBSummary` på SRV-01-DC att den senaste lyckade backupen var natten till 30/11. Backupen kl. 03:00 natten till 1/12 hade misslyckats, och arkivskriptet på SRV-02-LNX hade ingen ny backup att arkivera.
+
+   ```powershell
+   Get-WBSummary | Select-Object LastSuccessfulBackupTime, LastBackupResultHR, NextBackupTime
+   ```
+
+2. **Hypotes** – Backupen loggar in på `\\192.168.50.50\backups` med kontot `backupuser`, som finns på två ställen: i AD och som Samba-användare på SRV-02-LNX ([backupguiden](../how-to/how-to-backup-windows-server.md)). Om lösenorden skiljer sig mellan de två kan backupen inte logga in, trots att båda kontona finns.
+
+3. **Felsökning** – Säkerhetsloggen på SRV-01-DC hade händelse 4625 (misslyckad inloggning, fel lösenord) för `backupuser` vid tiden för backupen:
+
+   ```powershell
+   Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625; StartTime=(Get-Date).AddDays(-1)} |
+       Where-Object { $_.Message -match 'backupuser' } | Select-Object TimeCreated -First 5
+   ```
+
+   Sambas logg på SRV-02-LNX visade däremot inga fel för `backupuser`, och delningen svarade som vanligt. Nätverket och Samba fungerade alltså. Felet låg i lösenordet som backupen använde.
+
+4. **Grundorsak** – Kontot hade olika lösenord i AD och i Samba. Ett av dem hade bytts utan att det andra byttes samtidigt.
+
+5. **Åtgärd** – Samma lösenord sattes på båda ställena, och schemat lades upp igen med det nya lösenordet enligt avsnittet om schemalagd backup i [backupguiden](../how-to/how-to-backup-windows-server.md):
+
+   ```powershell
+   Set-ADAccountPassword backupuser -Reset
+   ```
+
+   ```bash
+   sudo smbpasswd backupuser
+   ```
+
+6. **Verifiering** – Backupen natten till 2/12 lyckades (03:00–04:50), och `Get-WBSummary` visade den nya tiden som senaste lyckade backup. Arkivskriptet kl. 07:00 arkiverade backupen och kontrollerade den mot källan utan fel.
+
+**Lärdom** – Ett tjänstekonto som finns på två ställen måste bytas på båda samtidigt. Det står nu som en vanlig orsak i [rutinen för backup](../how-to/rutin-backup.md#vid-misslyckad-backup).
