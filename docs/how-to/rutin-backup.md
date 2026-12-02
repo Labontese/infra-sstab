@@ -43,8 +43,9 @@ egen loggrad (skrivs till syslog/cron-mail) visar OK eller FEL.
    - Samba-tjänsten ligger nere (`systemctl status smbd`)
    - Lösenordet för `backupuser` har gått ut av misstag
      (kontot är satt till `PasswordNeverExpires`, så kontrollera det)
-   - Lösenordet för `backupuser` skiljer sig mellan AD och Samba. Byt alltid
-     båda samtidigt, se [felsökningsloggen](../reference/felsokningslogg.md#den-nattliga-backupen-misslyckades)
+   - Lösenordet för `backupuser` skiljer sig mellan AD och Samba, eller mellan
+     Samba och schemat. Byt i båda och lägg upp schemat igen, se
+     [felsökningsloggen](../reference/felsokningslogg.md#den-nattliga-backupen-misslyckades)
 3. Åtgärda och kör backupen manuellt för att bekräfta att felet är löst:
 
    ```powershell

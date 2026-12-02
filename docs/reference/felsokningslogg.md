@@ -101,26 +101,20 @@ Logg över verkliga problem som teamet stött på under installation, konfigurat
 
 **Datum** 2026-12-01
 
-1. **Symptom** – På morgonen visade `Get-WBSummary` på SRV-01-DC att den senaste lyckade backupen var natten till 30/11. Backupen kl. 03:00 natten till 1/12 hade misslyckats, och arkivskriptet på SRV-02-LNX hade ingen ny backup att arkivera.
+1. **Symptom** – På morgonen visade `Get-WBSummary` på SRV-01-DC att den senaste lyckade backupen var natten till 30/11. Schemat hade startat kl. 03:00 som `backupuser`, men WSB stoppade efter en minut. Händelse 19 i loggen `Microsoft-Windows-Backup` gav felet `0x8078006F`, *Windows Backup cannot read the backup destination*.
 
    ```powershell
    Get-WBSummary | Select-Object LastSuccessfulBackupTime, LastBackupResultHR, NextBackupTime
+   Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Backup'; Id=19} -MaxEvents 1 | Format-List TimeCreated, Message
    ```
 
-2. **Hypotes** – Backupen loggar in på `\\192.168.50.50\backups` med kontot `backupuser`, som finns på två ställen: i AD och som Samba-användare på SRV-02-LNX ([backupguiden](../how-to/how-to-backup-windows-server.md)). Om lösenorden skiljer sig mellan de två kan backupen inte logga in, trots att båda kontona finns.
+2. **Hypotes** – Schemaläggaren startade jobbet, så kontot kunde logga in på SRV-01-DC. Felet låg i stället i inloggningen mot `\\192.168.50.50\backups`. Samba på SRV-02-LNX är inte med i domänen ([backupguiden](../how-to/how-to-backup-windows-server.md)), så den inloggningen kontrolleras bara mot Samba-lösenordet. Lösenordet som är sparat i WSB-schemat (`-password`) stämde alltså inte med Samba-lösenordet.
 
-3. **Felsökning** – Säkerhetsloggen på SRV-01-DC hade händelse 4625 (misslyckad inloggning, fel lösenord) för `backupuser` vid tiden för backupen:
+3. **Felsökning** – Schemaläggarens logg (`Microsoft-Windows-TaskScheduler/Operational`) visade att jobbet startade kl. 03:00 som `backupuser` utan fel. Felet uppstod först när WSB skulle läsa målet. När schemat sedan skulle läggas upp igen nekade `wbadmin` lösenordet med händelse 4625 (fel lösenord) på SRV-01-DC. Det visade att lösenordet i AD inte heller var samma som i Samba: inget av dem fungerade på båda ställena.
 
-   ```powershell
-   Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625; StartTime=(Get-Date).AddDays(-1)} |
-       Where-Object { $_.Message -match 'backupuser' } | Select-Object TimeCreated -First 5
-   ```
+4. **Grundorsak** – `backupuser` hade olika lösenord i AD och i Samba, och lösenordet i WSB-schemat stämde inte med Samba. `wbadmin` kontrollerar lösenordet mot AD när schemat läggs upp, och delningen kontrollerar det mot Samba när backupen körs. Därför måste de vara samma.
 
-   Sambas logg på SRV-02-LNX visade däremot inga fel för `backupuser`, och delningen svarade som vanligt. Nätverket och Samba fungerade alltså. Felet låg i lösenordet som backupen använde.
-
-4. **Grundorsak** – Kontot hade olika lösenord i AD och i Samba. Ett av dem hade bytts utan att det andra byttes samtidigt.
-
-5. **Åtgärd** – Samma lösenord sattes på båda ställena, och schemat lades upp igen med det nya lösenordet enligt avsnittet om schemalagd backup i [backupguiden](../how-to/how-to-backup-windows-server.md):
+5. **Åtgärd** – Samma lösenord sattes i AD och i Samba. Sedan lades schemat upp igen med det lösenordet enligt avsnittet om schemalagd backup i [backupguiden](../how-to/how-to-backup-windows-server.md).
 
    ```powershell
    Set-ADAccountPassword backupuser -Reset
@@ -130,6 +124,6 @@ Logg över verkliga problem som teamet stött på under installation, konfigurat
    sudo smbpasswd backupuser
    ```
 
-6. **Verifiering** – Backupen natten till 2/12 lyckades (03:00–04:50), och `Get-WBSummary` visade den nya tiden som senaste lyckade backup. Arkivskriptet kl. 07:00 arkiverade backupen och kontrollerade den mot källan utan fel.
+6. **Verifiering** – Natten till 2/12 loggade Samba `NT_STATUS_OK` för `backupuser` kl. 03:00, och backupen lyckades (03:00–04:50). `Get-WBSummary` visade den nya tiden som senaste lyckade backup. Arkivskriptet kl. 07:00 arkiverade backupen och kontrollerade den mot källan utan fel.
 
-**Lärdom** – Ett tjänstekonto som finns på två ställen måste bytas på båda samtidigt. Det står nu som en vanlig orsak i [rutinen för backup](../how-to/rutin-backup.md#vid-misslyckad-backup).
+**Lärdom** – Byts lösenordet för `backupuser` måste det bytas i både AD och Samba, och schemat måste läggas upp igen med det nya lösenordet. Det står nu som en vanlig orsak i [rutinen för backup](../how-to/rutin-backup.md#vid-misslyckad-backup).
