@@ -24,4 +24,4 @@
 
 ### [01.12.26] - Stängde av onödiga tjänster och portar, återställning av AD (System State) provad i testmiljön, backupstrategin i docs/explanation/ och en how-to för att bygga upp AD med skripten.
 
-### [02.12.26] - Tog bort test.txt, länkade rutinen för backup från README och rättade två länkar i den.
+### [02.12.26] - Tog bort test.txt, länkade rutinen för backup från README, rättade två länkar i den och rättade kursmålet för Git till 16 i git-arbetssatt.md.
