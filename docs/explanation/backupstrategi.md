@@ -29,7 +29,7 @@ Det som inte skyddas i dag står under [Det som saknas](#det-som-saknas).
 
 **En kopia utanför SRV-02-LNX (3-2-1).** Regeln 3-2-1 säger tre kopior, på två olika medier, varav en på en annan plats. I dag finns originalet på SRV-01-DC och backupen och arkivet på samma disk i SRV-02-LNX. Går SRV-02-LNX sönder, eller brinner serverrummet, försvinner alla backuper samtidigt.
 
-Förslag, som teamet behöver besluta om: SRV-02-LNX skickar efter arkiveringen varje natt en krypterad kopia av det senaste arkivet till molnlagring i en annan region, med versionshantering och objektlås i läget *compliance*. I det läget kan en kopia inte raderas eller skrivas över under en bestämd tid, inte ens av kontot som laddade upp den. Det skyddar mot både brand och ransomware som tar över SRV-02-LNX. Alternativen var:
+Beslut (teamet, 2026-12-02): efter arkiveringen ska SRV-02-LNX varje natt skicka en krypterad kopia av det senaste arkivet till molnlagring i en annan region, med versionshantering och objektlås i läget *compliance*. I det läget kan en kopia inte raderas eller skrivas över under en bestämd tid, inte ens av kontot som laddade upp den. Det skyddar mot både brand och ransomware som tar över SRV-02-LNX. Alternativen var:
 
 | Alternativ | Varför inte |
 |---|---|
