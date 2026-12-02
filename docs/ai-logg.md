@@ -46,7 +46,6 @@ Labbmiljön för Skämt & Sido Transport AB är fiktiv. Dess interna IP-adresser
 | 2026-11-24 | Daniel | Skriva klart den avklippta raden i backupguiden | Claude Code (Claude Opus 5.5) | #61 | Ja: en kort hänvisning till #36 blev ingen länk och ersattes med en hel länk |
 | 2026-11-25 | Liam | Skapat mall för DHCP Återställning som sedan skrevs i manuellt| Claude Sonnet 5| #39 | Nej |
 | 2026-11-25 | Liam | Skapat mall för backup rutinen som sedan skrevs i manuellt| Claude Sonnet 5| #53 | Nej |
-| 2026-11-26 | Jan | Förbättra how-to-guiden för `testa-delningar.sh` | OpenAI Codex | [PR #77](https://github.com/Labontese/infra-sstab/pull/77) | Ja, skriptlänken ändrades så att den går direkt till den testade versionen på GitHub. |
 | 2026-11-25 | Daniel | Granska och godkänna #60, #62, #63 och #68 | Claude Code (Claude Opus 5.5) | Granskningarna | Nej |
 | 2026-11-25 | Daniel | Startsida för nginx på SRV-02-LNX | Claude Code (Claude Opus 5.5) | #65 | Ja: rubriken kunde inte radbrytas på smala skärmar |
 | 2026-11-25 | Daniel | Skript för AD, fildelning, minsta rättighet och lösenordspolicy ur labbskripten | Claude Code (Claude Opus 5.5) | #70 | Ja: medlemskapet i `gg-anstallda` rättat efter `OU.md` |
@@ -57,6 +56,7 @@ Labbmiljön för Skämt & Sido Transport AB är fiktiv. Dess interna IP-adresser
 | 2026-11-26 | Daniel | Ta skärmbilder på klienten som test-hr till Fildelning.md och rätta chaslab.local | Claude Code (Claude Opus 5.5) | #74 | Ja: första bilderna stoppades av en UAC-ruta och tomma Windows Terminal-fönster. Tog om dem i den klassiska konsolen |
 | 2026-11-26 | Daniel | Ta skärmbilder på SRV-01-DC till OU.md, losenordspolicy.md, least-privilege.md och brandväggsguiden | Claude Code (Claude Opus 5.5) | #75, #45 | Ja: PSO:ernas beskrivning i testmiljön skilde sig från guiden och rättades före bilden. Ett konflikttest mot #70 gav falsklarm, eftersom det använde fel bas |
 | 2026-11-26 | Jan | Testa fildelning från Linux och förbättra dokumentationen för steg 7 i `Fildelning.md` | OpenAI Codex | [PR #76](https://github.com/Labontese/infra-sstab/pull/76) | Nej |
+| 2026-11-26 | Jan | Förbättra how-to-guiden för `testa-delningar.sh` | OpenAI Codex | [PR #77](https://github.com/Labontese/infra-sstab/pull/77) | Ja, skriptlänken ändrades så att den går direkt till den testade versionen på GitHub. |
 | 2026-11-27 | Daniel | Incidentplan i `incident-playbook.md` utifrån självstudiematerialet om backup och driftkontinuitet | Claude Code (Claude Opus 5.5) | #78 | Ja: `ls` av arkivmappen saknade `sudo`, och länken till felsökningsloggen pekade på en fil som inte fanns på main. Liam hittade i granskningen att äldre raderade filer bara finns i arkivet och att rotationen måste stoppas vid ransomware. Rättat. Återställningskommandona är inte provade |
 | 2026-11-27 | Jan | Förstå felsökningskommandona (`smbclient`, `Get-Acl`) och förbättra dokumentationen av IT-fallet i `felsokningslogg.md` | OpenAI Codex | [PR #79](https://github.com/Labontese/infra-sstab/pull/79) | Nej |
 | 2026-11-30 | Jan | Stöd när jag byggde om SRV-01-DC, förklaringar av kommandon, förslag på verifieringskommandon och hjälp att formulera guiden tydligare | Claude (claude.ai, Claude Opus 5.5) | `docs/how-to/bygg-om-ad-med-skript.md` | Ja, se [posten nedan](#2026-11-30--jan--dokumentation-och-verifiering-av-skripten) |
@@ -69,7 +69,6 @@ Labbmiljön för Skämt & Sido Transport AB är fiktiv. Dess interna IP-adresser
 | 2026-11-30 | Jonas | Dokumentera schemaläggning och återställning för arkivskript på SRV-02-LNX | Google Antigravity (Gemini) | [PR #82](https://github.com/Labontese/infra-sstab/pull/82) | Nej |
 | 2026-12-02 | Daniel | Gå igenom repot inför inlämningen, ta bort `test.txt`, länka rutinen för backup, rätta kursmålet för Git och uppdatera CHANGELOG | Claude Code (Claude Opus 5.5) | #88 | Ja: AI:n läste först en äldre kursplan med 16 kursmål och påstod att Git var kursmål 15. I den aktuella kursplanen med 17 kursmål är det 16, som #54 sa. Rättat |
 
->>>>>>> origin/main
 ## Mall
 
 Kopiera blocket, lägg det under "Poster" och fyll i.

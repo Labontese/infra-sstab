@@ -33,6 +33,7 @@ Dokumentationen ligger i [docs/](docs/) och är indelad enligt [Diátaxis](https
 | [Installera SRV-02-LNX med autoinstall](docs/how-to/automatisk-installation-srv-02-lnx.md) | Automatisk installation av SRV-02-LNX i VirtualBox med `user-data` och `seed.iso`, samma resultat som tutorial 001 |
 | [Backup av SRV-01-DC](docs/how-to/how-to-backup-windows-server.md) | Säkerhetskopiera SRV-01-DC till SRV-02-LNX med Windows Server Backup och återställa |
 | [Rutin för backup](docs/how-to/rutin-backup.md) | Dagliga kontroller av backupen och arkivet, vad IT gör när backupen misslyckas och återställningsprov |
+| [Testa fildelning från Linux](docs/how-to/test-fildelning-fran-linux.md) | Kontrollera behörigheterna till avdelningsmapparna på SRV-01-DC med `testa-delningar.sh` |
 | [Felsök nginx](docs/how-to/felsok-nginx.md) | Status, konfigurationstest, brandvägg och loggar när webbsidan inte går att nå |
 | [Startsidan i Edge](docs/how-to/startsida-gpo.md) | GPO som ger klienterna startsidan på SRV-02-LNX i Edge och öppnar den vid inloggning |
 | [Bygg om AD med skripten](docs/how-to/bygg-om-ad-med-skript.md) | Bygga upp OU:er, grupper, fildelning, lösenordspolicy, minsta rättighet och startsidan på SRV-01-DC med de fem skripten och verifiera resultatet |
