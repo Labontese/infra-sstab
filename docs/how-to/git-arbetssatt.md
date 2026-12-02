@@ -1,6 +1,6 @@
 # How-to: Git-arbetssätt i teamet
 
-Kursuppgiften (Kursmål 15) kräver full spårbarhet på allt arbete. Det ställer tre krav på hur vi jobbar i det här repot:
+Kursuppgiften (Kursmål 16) kräver full spårbarhet på allt arbete. Det ställer tre krav på hur vi jobbar i det här repot:
 
 1. Varje uppgift görs i en egen kortlivad branch från `main`.
 2. Sammanslagning till `main` sker enbart via Pull Request med genomförd och dokumenterad peer review.
