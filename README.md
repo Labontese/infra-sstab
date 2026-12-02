@@ -31,6 +31,7 @@ Dokumentationen ligger i [docs/](docs/) och är indelad enligt [Diátaxis](https
 |---|---|
 | [Git-arbetssätt](docs/how-to/git-arbetssatt.md) | En branch per uppgift, PR med peer review och vanliga git/gh-kommandon |
 | [Backup av SRV-01-DC](docs/how-to/how-to-backup-windows-server.md) | Säkerhetskopiera SRV-01-DC till SRV-02-LNX med Windows Server Backup och återställa |
+| [Rutin för backup](docs/how-to/rutin-backup.md) | Dagliga kontroller av backupen och arkivet, vad IT gör när backupen misslyckas och återställningsprov |
 | [Felsök nginx](docs/how-to/felsok-nginx.md) | Status, konfigurationstest, brandvägg och loggar när webbsidan inte går att nå |
 | [Startsidan i Edge](docs/how-to/startsida-gpo.md) | GPO som ger klienterna startsidan på SRV-02-LNX i Edge och öppnar den vid inloggning |
 | [Bygg om AD med skripten](docs/how-to/bygg-om-ad-med-skript.md) | Bygga upp OU:er, grupper, fildelning, lösenordspolicy, minsta rättighet och startsidan på SRV-01-DC med de fem skripten och verifiera resultatet |
